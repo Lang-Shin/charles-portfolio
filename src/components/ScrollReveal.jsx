@@ -1,28 +1,39 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 
-// Fraction of the viewport height used for each fade band (bottom entry, top exit).
-const EDGE = 0.2;
-const SHIFT_IN = 12; // px of upward travel while entering
-const SHIFT_OUT = 8; // px of upward travel while leaving
+const NAV_INSET = 72; // px covered by the fixed navbar; the top fade ends here, not at the raw viewport edge
+const SHIFT_IN = 14; // px of upward travel while entering
+const SHIFT_OUT = 10; // px of upward travel while leaving
 
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const smooth = (t) => t * t * (3 - 2 * t);
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const clamp01 = (v) => clamp(v, 0, 1);
+const ease = (t) => t * t * (3 - 2 * t);
+
+/**
+ * Fade distance for an element: a base of ~18% of the viewport height (110-180px),
+ * widened for taller elements (up to 1.6x, max 220px) so that a large card fades over a
+ * meaningful part of its own height instead of only its last few pixels.
+ */
+function fadeBand(vh, h) {
+  const base = clamp(vh * 0.18, 110, 180);
+  return clamp(h * 0.5, base, Math.min(base * 1.6, 220));
+}
 
 /**
  * Scroll-linked, fully reversible fade for one content group.
  *
- * Opacity is a pure function of the element's position relative to the viewport:
- *   - fades 0 -> 1 while its top travels through the bottom band,
- *   - stays 1 through the main reading area,
- *   - fades 1 -> 0 while its bottom travels through the top band.
- * Because it depends only on scroll position (not direction), scrolling back up
- * reverses it exactly. Geometry is measured only on mount/resize, so each scroll
- * frame is plain arithmetic written to MotionValues (no React renders, no layout reads).
+ * Opacity is a pure function of how much of the element is on screen:
+ *   enter = (px of the element that have risen above the viewport bottom) / band
+ *   keep  = (px of the element still below the navbar)                     / band
+ *   opacity = enter * keep
+ * So it is 0 when the element is off-screen, 1 while it sits in the reading area, and
+ * ramps linearly across `band` pixels of scroll at each edge. It depends only on scroll
+ * position, so scrolling back reverses it exactly. Geometry is measured on mount/resize;
+ * a scroll frame is plain arithmetic written to MotionValues (no React renders, no layout reads).
  *
  * Do not nest ScrollFade inside ScrollFade (opacities would multiply).
  */
-export function ScrollFade({ as = "div", className = "", children, edge = EDGE, style, ...rest }) {
+export function ScrollFade({ as = "div", className = "", children, style, ...rest }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const geo = useRef({ top: 0, height: 0, maxScroll: 0, ready: false });
@@ -42,23 +53,20 @@ export function ScrollFade({ as = "div", className = "", children, edge = EDGE, 
     }
     const vh = window.innerHeight;
     const sy = scrollY.get();
+    const band = fadeBand(vh, g.height);
 
-    // Entry: starts when the top reaches the viewport bottom, ends `edge` higher.
-    // Clamped to the max scroll so content at the end of the page still becomes fully visible.
+    // Entry: scroll range from "top touches viewport bottom" to "band px revealed".
+    // Clamped to the maximum scroll so content at the very end of the page still reaches 1.
     const s0 = g.top - vh;
-    const s1 = Math.min(g.top - vh * (1 - edge), g.maxScroll);
+    const s1 = Math.min(s0 + band, g.maxScroll);
     const enter = s1 > s0 ? clamp01((sy - s0) / (s1 - s0)) : sy >= s0 ? 1 : 0;
 
-    // Exit: starts when the bottom is `edge` below the viewport top, ends at the top.
-    const bottom = g.top + g.height;
-    const e0 = bottom - vh * edge;
-    const exit = clamp01((sy - e0) / (bottom - e0));
+    // Exit: px of the element still visible below the navbar, relative to the band.
+    const keep = clamp01((g.top + g.height - sy - NAV_INSET) / band);
 
-    const e = smooth(enter);
-    const x = smooth(exit);
-    opacity.set(e * (1 - x));
-    y.set((1 - e) * SHIFT_IN - x * SHIFT_OUT);
-  }, [edge, opacity, y, scrollY]);
+    opacity.set(enter * keep);
+    y.set((1 - ease(enter)) * SHIFT_IN - (1 - ease(keep)) * SHIFT_OUT);
+  }, [opacity, y, scrollY]);
 
   useMotionValueEvent(scrollY, "change", apply);
 

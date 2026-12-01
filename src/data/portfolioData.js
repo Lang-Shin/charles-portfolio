@@ -79,22 +79,22 @@ export const projects = [
   },
 ];
 
-// Experience and education share one shape. `highlights` is optional.
+// Experience entries. `highlights` is optional.
 export const experience = [
   {
     placeholder: true,
-    title: "Role or qualification",
-    org: "Organization or institution",
+    title: "Role or position",
+    org: "Company or organization",
     dates: "Start - End",
-    description: "A short description of your responsibilities, focus, or field of study.",
+    description: "A short description of your responsibilities, focus, and impact.",
     highlights: [],
   },
   {
     placeholder: true,
-    title: "Role or qualification",
-    org: "Organization or institution",
+    title: "Role or position",
+    org: "Company or organization",
     dates: "Start - End",
-    description: "A short description of your responsibilities, focus, or field of study.",
+    description: "A short description of your responsibilities, focus, and impact.",
     highlights: [],
   },
 ];

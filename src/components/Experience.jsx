@@ -3,7 +3,7 @@ import { experience } from "../data/portfolioData";
 
 export default function Experience() {
   return (
-    <ScrollReveal id="experience" eyebrow="Experience & Education" title="Where I've been">
+    <ScrollReveal id="experience" eyebrow="Experience" title="Where I've been">
       <ol className="relative max-w-3xl">
         {/* vertical rail */}
         <span aria-hidden="true" className="absolute bottom-2 left-[9px] top-2 w-px bg-forest/20" />
