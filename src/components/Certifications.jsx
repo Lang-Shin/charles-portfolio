@@ -1,6 +1,6 @@
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ScrollFade, SectionHeader } from "./ScrollReveal";
+import { Ambient, ScrollFade, SectionHeader } from "./ScrollReveal";
 import ImagePlaceholder from "./ImagePlaceholder";
 import { certifications } from "../data/portfolioData";
 
@@ -227,7 +227,8 @@ export default function Certifications() {
   }
 
   return (
-    <section id="certifications" className="py-20 md:py-28">
+    <section id="certifications" className="relative isolate py-20 md:py-28">
+      <Ambient tone="certifications" />
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeader eyebrow="Certifications" title="Credentials & achievements" />
       </div>

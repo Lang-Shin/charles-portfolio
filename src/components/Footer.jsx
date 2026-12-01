@@ -4,43 +4,49 @@ import { ScrollFade } from "./ScrollReveal";
 export default function Footer({ onReplay }) {
   const email = contactLinks.find((l) => l.label === "Email")?.href;
   const pill =
-    "inline-flex h-11 items-center rounded-full border border-oat/30 bg-oat/10 px-5 text-sm font-medium text-oat transition-colors";
+    "inline-flex h-11 items-center rounded-full border border-oat/25 bg-oat/10 px-5 text-sm font-medium text-oat shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors";
 
   return (
-    <footer id="contact" className="relative overflow-hidden bg-forest px-5 py-20 text-oat sm:px-8 md:py-28">
+    <footer id="contact" className="relative isolate overflow-hidden bg-forest px-5 py-20 text-oat sm:px-8 md:py-28">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(40rem 24rem at 85% 0%, rgba(255,255,255,0.08), transparent 65%), radial-gradient(34rem 22rem at 0% 100%, rgba(242,70,46,0.10), transparent 65%)",
+            "radial-gradient(44rem 26rem at 85% 0%, rgba(255,255,255,0.1), transparent 65%), radial-gradient(36rem 24rem at 0% 100%, rgba(242,70,46,0.12), transparent 65%)",
         }}
       />
-      <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-8">
-        <ScrollFade className="flex flex-col items-start gap-8">
-        <h2 className="max-w-2xl text-balance text-4xl font-bold tracking-tight sm:text-6xl">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-8">
+        {/* Three groups, revealed one after another as the footer comes into view */}
+        <ScrollFade
+          as="h2"
+          exit={false}
+          className="max-w-2xl text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.025em] sm:text-6xl"
+        >
           Let&rsquo;s build something together.
-        </h2>
+        </ScrollFade>
 
-        {email ? (
-          <a
-            href={email}
-            className="inline-flex h-12 items-center rounded-full bg-tomato px-8 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-8px_rgba(242,70,46,0.7)] transition active:scale-95"
-          >
-            Say Hello
-          </a>
-        ) : (
-          <button
-            type="button"
-            aria-disabled="true"
-            title="Email not configured yet"
-            className="inline-flex h-12 cursor-not-allowed items-center rounded-full bg-tomato px-8 text-base font-semibold text-white opacity-60"
-          >
-            Say Hello
-          </button>
-        )}
+        <ScrollFade delay={40} exit={false}>
+          {email ? (
+            <a
+              href={email}
+              className="inline-flex h-12 items-center rounded-full bg-tomato px-8 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-8px_rgba(242,70,46,0.7)] transition active:scale-95"
+            >
+              Say Hello
+            </a>
+          ) : (
+            <button
+              type="button"
+              aria-disabled="true"
+              title="Email not configured yet"
+              className="inline-flex h-12 cursor-not-allowed items-center rounded-full bg-tomato px-8 text-base font-semibold text-white opacity-60"
+            >
+              Say Hello
+            </button>
+          )}
+        </ScrollFade>
 
-        <ul className="flex flex-wrap gap-3">
+        <ScrollFade as="ul" delay={80} exit={false} className="flex flex-wrap gap-3">
           {contactLinks.map((l) => (
             <li key={l.label}>
               {l.href ? (
@@ -59,8 +65,6 @@ export default function Footer({ onReplay }) {
               )}
             </li>
           ))}
-        </ul>
-
         </ScrollFade>
 
         <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-oat/20 pt-6 text-sm text-oat/80">

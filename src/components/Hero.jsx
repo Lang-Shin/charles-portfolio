@@ -60,7 +60,7 @@ export default function Hero({ ready }) {
 
           <motion.h1
             {...item(2)}
-            className="mt-5 text-balance text-[2.6rem] font-bold uppercase leading-[1.02] tracking-tight text-forest sm:text-6xl lg:text-[4.25rem]"
+            className="mt-5 text-balance text-[2.6rem] font-semibold uppercase leading-[1.04] tracking-[-0.025em] text-forest sm:text-6xl lg:text-[4.25rem]"
           >
             {profile.headline.text}
             <em className="block font-semibold normal-case italic text-tomato">
@@ -70,7 +70,7 @@ export default function Hero({ ready }) {
 
           <motion.p
             {...item(3)}
-            className="mx-auto mt-6 max-w-xl text-pretty text-base leading-relaxed text-forest/85 sm:text-lg lg:mx-0"
+            className="mx-auto mt-6 max-w-[34rem] text-pretty text-base leading-[1.75] text-forest/85 sm:text-lg lg:mx-0"
           >
             {profile.bio}
           </motion.p>

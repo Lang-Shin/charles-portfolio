@@ -8,6 +8,7 @@ import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Certifications from "./components/Certifications";
 import Footer from "./components/Footer";
+import { SmoothScrollProvider } from "./components/ScrollReveal";
 
 const SESSION_KEY = "hello-intro-played";
 
@@ -49,15 +50,17 @@ export default function App() {
     <>
       {splash && <HelloSplash key={run} onLeave={handleLeave} onDone={handleDone} />}
       <Navbar onReplay={replay} />
-      <main>
-        <Hero ready={heroReady} />
-        <InfiniteTicker />
-        <About />
-        <Projects />
-        <Experience />
-        <Certifications />
-      </main>
-      <Footer onReplay={replay} />
+      <SmoothScrollProvider>
+        <main>
+          <Hero ready={heroReady} />
+          <InfiniteTicker />
+          <About />
+          <Projects />
+          <Experience />
+          <Certifications />
+        </main>
+        <Footer onReplay={replay} />
+      </SmoothScrollProvider>
     </>
   );
 }

@@ -10,7 +10,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  /* Anchor links land with the section heading clear of the navbar and its fade zone. */
+  scroll-padding-top: clamp(6rem, 22vh, 10rem);
   overflow-x: clip;
 }
 
@@ -20,9 +21,10 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  letter-spacing: -0.003em;
 }
 
-/* Static ambient lighting behind the whole page (no filters, no animation). */
+/* Page-wide ambient light: Oatmilk canvas, forest pools, a trace of tomato. Static. */
 body::before {
   content: "";
   position: fixed;
@@ -30,9 +32,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 38rem at 88% -8%, rgba(29, 74, 53, 0.1), transparent 62%),
-    radial-gradient(46rem 34rem at -8% 42%, rgba(242, 70, 46, 0.055), transparent 62%),
-    radial-gradient(52rem 36rem at 72% 108%, rgba(29, 74, 53, 0.08), transparent 62%);
+    radial-gradient(64rem 40rem at 90% -10%, rgba(29, 74, 53, 0.13), transparent 62%),
+    radial-gradient(50rem 36rem at -10% 40%, rgba(242, 70, 46, 0.06), transparent 62%),
+    radial-gradient(56rem 38rem at 70% 110%, rgba(29, 74, 53, 0.11), transparent 62%),
+    radial-gradient(40rem 30rem at 30% 62%, rgba(29, 74, 53, 0.05), transparent 66%);
 }
 
 ::selection {
@@ -45,54 +48,132 @@ body::before {
   outline-offset: 3px;
 }
 
-/* ---------- Liquid-glass surfaces ---------- */
-.glass,
-.glass-nav {
-  border: 1px solid rgba(29, 74, 53, 0.12);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-}
-
-.glass {
-  background: linear-gradient(150deg, rgba(255, 252, 245, 0.62), rgba(238, 229, 212, 0.4));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 2px rgba(29, 74, 53, 0.06),
-    0 10px 24px -10px rgba(29, 74, 53, 0.16),
-    0 28px 48px -28px rgba(29, 74, 53, 0.14);
-}
-
-.glass-nav {
-  background: rgba(238, 229, 212, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 6px 20px -8px rgba(29, 74, 53, 0.18);
-  transition: box-shadow 0.35s ease, background-color 0.35s ease;
-}
-.glass-nav[data-scrolled="true"] {
-  background: rgba(238, 229, 212, 0.86);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 12px 32px -10px rgba(29, 74, 53, 0.28);
-}
-
-/* Solid forest surface with a soft inner highlight (the 30% structural color). */
-.surface-forest {
-  color: #eee5d4;
-  background: linear-gradient(155deg, #245a41 0%, #1d4a35 55%, #18402e 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 12px 28px -12px rgba(29, 74, 53, 0.55),
-    0 30px 50px -30px rgba(29, 74, 53, 0.45);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: rgba(246, 240, 228, 0.97);
-  }
+/* ---------- Liquid-glass surfaces ----------
+   Layers, back to front: backdrop blur -> tinted gradient body -> specular sheen (::after)
+   -> gradient edge ring (::before) -> inset top highlight and soft drop shadows.
+   In @layer components so Tailwind utilities (absolute, rounded-*, ...) can still override. */
+@layer components {
+  .glass,
   .glass-nav,
+  .surface-forest {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgba(29, 74, 53, 0.1);
+  }
+
+  .glass,
+  .glass-nav {
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+
+  .glass {
+    background: linear-gradient(152deg, rgba(255, 253, 248, 0.68) 0%, rgba(247, 241, 228, 0.46) 46%, rgba(238, 229, 212, 0.36) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
+      0 1px 2px rgba(29, 74, 53, 0.06),
+      0 14px 30px -14px rgba(29, 74, 53, 0.22),
+      0 36px 60px -36px rgba(29, 74, 53, 0.2);
+    transition: box-shadow 0.4s ease, background-color 0.4s ease;
+  }
+
+  .glass-nav {
+    background: linear-gradient(180deg, rgba(250, 246, 236, 0.78), rgba(238, 229, 212, 0.68));
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
+      0 8px 24px -10px rgba(29, 74, 53, 0.22);
+    transition: box-shadow 0.35s ease, background-color 0.35s ease;
+  }
   .glass-nav[data-scrolled="true"] {
-    background: rgba(241, 234, 220, 0.98);
+    background: linear-gradient(180deg, rgba(250, 246, 236, 0.88), rgba(238, 229, 212, 0.8));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
+      0 14px 34px -10px rgba(29, 74, 53, 0.3);
+  }
+
+  /* Solid forest surface (the 30% structural colour) with the same edge treatment. */
+  .surface-forest {
+    color: #eee5d4;
+    border-color: rgba(255, 255, 255, 0.06);
+    background: linear-gradient(155deg, #286248 0%, #1d4a35 52%, #17402e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+      0 14px 30px -14px rgba(29, 74, 53, 0.6),
+      0 36px 60px -34px rgba(29, 74, 53, 0.5);
+  }
+
+  /* Specular sheen: soft light falling from the top-left corner. */
+  .glass::after,
+  .glass-nav::after,
+  .surface-forest::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120% 80% at 8% -12%, rgba(255, 255, 255, 0.5), transparent 56%);
+    opacity: 0.85;
+    transition: opacity 0.4s ease;
+  }
+  .surface-forest::after {
+    background: radial-gradient(120% 70% at 8% -12%, rgba(255, 255, 255, 0.16), transparent 58%);
+  }
+  .glass:hover::after {
+    opacity: 1;
+  }
+  .glass:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
+      0 1px 2px rgba(29, 74, 53, 0.07),
+      0 20px 38px -14px rgba(29, 74, 53, 0.26),
+      0 44px 70px -36px rgba(29, 74, 53, 0.22);
+  }
+
+  /* Gradient edge ring (bright where light hits, faint where it doesn't). Only where the
+     browser can mask it to a 1px ring; otherwise the plain border above stays. */
+  @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+    .glass,
+    .glass-nav,
+    .surface-forest {
+      border-color: transparent;
+    }
+    .glass::before,
+    .glass-nav::before,
+    .surface-forest::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: 1;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 34%, rgba(29, 74, 53, 0.16) 72%, rgba(255, 255, 255, 0.6));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
+    .surface-forest::before {
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.2));
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: rgba(246, 240, 228, 0.97);
+    }
+    .glass-nav,
+    .glass-nav[data-scrolled="true"] {
+      background: rgba(241, 234, 220, 0.98);
+    }
   }
 }
 
@@ -162,5 +243,9 @@ body::before {
   }
   .marquee-track {
     animation: none;
+  }
+  .glass,
+  .glass::after {
+    transition: none;
   }
 }

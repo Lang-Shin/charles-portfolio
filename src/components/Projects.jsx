@@ -12,10 +12,11 @@ function ProjectCard({ p, i }) {
   const reduce = useReducedMotion();
   const dark = isForest(i);
   return (
-    <ScrollFade className={`${SPANS[i % SPANS.length]}`}>
+    // Right-hand card of each row starts a little later, so a row reveals left to right.
+    <ScrollFade delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
       <motion.article
-        whileHover={reduce ? undefined : { y: -4 }}
-        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        whileHover={reduce ? undefined : { y: -5 }}
+        transition={{ type: "spring", stiffness: 320, damping: 24 }}
         className={`group flex h-full flex-col rounded-[1.75rem] p-3 ${dark ? "surface-forest" : "glass"}`}
       >
         <div className="aspect-[16/10] overflow-hidden rounded-[1.25rem] md:aspect-auto md:h-56">
@@ -29,7 +30,7 @@ function ProjectCard({ p, i }) {
 
         <div className="flex flex-1 flex-col p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{p.title}</h3>
+            <h3 className="text-xl font-semibold tracking-[-0.015em] sm:text-2xl">{p.title}</h3>
             {p.placeholder && (
               <span
                 className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
@@ -47,7 +48,9 @@ function ProjectCard({ p, i }) {
               <li
                 key={j}
                 className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                  dark ? "border-oat/30 bg-oat/10" : "border-forest/20 bg-white/40"
+                  dark
+                    ? "border-oat/25 bg-oat/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                    : "border-white/70 bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
                 }`}
               >
                 {t}
