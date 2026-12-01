@@ -7,7 +7,7 @@ export const profile = {
   role: "Software Developer & Engineer",
   subtitle: "Software Developer",
   photo: selfie,
-  resumeUrl: "#", // [RESUME URL] e.g. "/resume.pdf" (file in /public)
+  resumeUrl: "", // e.g. "/resume.pdf" (file in /public). Empty = button shows as unavailable.
   bio:
     "I am a software developer focused on architecting resilient web applications, business systems, and digital tools that solve real-world problems. I bridge clean engineering with thoughtful user experience, turning complex requirements into fast, reliable, and intuitive software. Driven by continuous iteration, feedback, and modern tooling, I build practical solutions designed to scale and deliver measurable value.",
   headline: { text: "I BUILD THINGS THAT ", accent: "work." },
@@ -21,10 +21,11 @@ export const aboutDetails = [
   "[YOUR BIO - paragraph 2: what you've worked on and how you work.]",
 ];
 
+// Leave `href` empty until you have the real URL; empty entries render as inactive.
 export const contactLinks = [
-  { label: "GitHub", href: "https://github.com/[YOUR-HANDLE]" },
-  { label: "LinkedIn", href: "https://linkedin.com/in/[YOUR-HANDLE]" },
-  { label: "Email", href: "mailto:[YOUR-EMAIL]" },
+  { label: "GitHub", href: "" }, // e.g. "https://github.com/your-handle"
+  { label: "LinkedIn", href: "" }, // e.g. "https://linkedin.com/in/your-handle"
+  { label: "Email", href: "" }, // e.g. "mailto:you@example.com"
 ];
 
 export const navLinks = [
@@ -34,70 +35,94 @@ export const navLinks = [
   { label: "Certifications", href: "#certifications" },
 ];
 
+// Placeholder groups. Replace names and items freely; the UI renders whatever is here.
 export const techStack = {
-  "[LANGUAGES]": ["Language 1", "Language 2", "Language 3"],
-  "[FRAMEWORKS]": ["Framework 1", "Framework 2", "Framework 3"],
-  "[TOOLS]": ["Tool 1", "Tool 2", "Tool 3"],
+  Languages: ["Language one", "Language two", "Language three"],
+  Frameworks: ["Framework one", "Framework two", "Framework three"],
+  Tools: ["Tool one", "Tool two", "Tool three"],
 };
 
+// Each project: image.src (path or import) + image.alt, links = [{ label, href }].
+// `placeholder: true` shows the "Placeholder" badge; remove it once content is real.
 export const projects = [
   {
-    title: "[PROJECT TITLE 1]",
-    description: "[DESCRIPTION - what it does and why it matters.]",
-    tags: ["[TECH TAG]", "[TECH TAG]", "[TECH TAG]"],
-    github: "#", // [GITHUB LINK]
-    demo: "#", // [LIVE DEMO LINK]
+    placeholder: true,
+    title: "Project title",
+    description: "A short description of what this project does and the problem it solves.",
+    tags: ["Tech tag", "Tech tag", "Tech tag"],
+    image: { src: "", alt: "" },
+    links: [], // e.g. [{ label: "GitHub", href: "https://..." }, { label: "Live demo", href: "https://..." }]
   },
   {
-    title: "[PROJECT TITLE 2]",
-    description: "[DESCRIPTION - what it does and why it matters.]",
-    tags: ["[TECH TAG]", "[TECH TAG]"],
-    github: "#",
-    demo: "#",
+    placeholder: true,
+    title: "Project title",
+    description: "A short description of what this project does and the problem it solves.",
+    tags: ["Tech tag", "Tech tag"],
+    image: { src: "", alt: "" },
+    links: [],
   },
   {
-    title: "[PROJECT TITLE 3]",
-    description: "[DESCRIPTION - what it does and why it matters.]",
-    tags: ["[TECH TAG]", "[TECH TAG]"],
-    github: "#",
-    demo: "#",
+    placeholder: true,
+    title: "Project title",
+    description: "A short description of what this project does and the problem it solves.",
+    tags: ["Tech tag", "Tech tag"],
+    image: { src: "", alt: "" },
+    links: [],
   },
   {
-    title: "[PROJECT TITLE 4]",
-    description: "[DESCRIPTION - what it does and why it matters.]",
-    tags: ["[TECH TAG]", "[TECH TAG]", "[TECH TAG]"],
-    github: "#",
-    demo: "#",
+    placeholder: true,
+    title: "Project title",
+    description: "A short description of what this project does and the problem it solves.",
+    tags: ["Tech tag", "Tech tag", "Tech tag"],
+    image: { src: "", alt: "" },
+    links: [],
   },
 ];
 
-// The first item is rendered as the "active" (tomato) node.
+// Experience and education share one shape. `highlights` is optional.
 export const experience = [
   {
-    title: "[ROLE / DEGREE]",
-    org: "[COMPANY / UNIVERSITY]",
-    dates: "[DATE RANGE]",
-    bullets: ["[KEY BULLET]", "[KEY BULLET]", "[KEY BULLET]"],
+    placeholder: true,
+    title: "Role or qualification",
+    org: "Organization or institution",
+    dates: "Start - End",
+    description: "A short description of your responsibilities, focus, or field of study.",
+    highlights: [],
   },
   {
-    title: "[ROLE / DEGREE]",
-    org: "[COMPANY / UNIVERSITY]",
-    dates: "[DATE RANGE]",
-    bullets: ["[KEY BULLET]", "[KEY BULLET]"],
-  },
-  {
-    title: "[ROLE / DEGREE]",
-    org: "[COMPANY / UNIVERSITY]",
-    dates: "[DATE RANGE]",
-    bullets: ["[KEY BULLET]", "[KEY BULLET]"],
+    placeholder: true,
+    title: "Role or qualification",
+    org: "Organization or institution",
+    dates: "Start - End",
+    description: "A short description of your responsibilities, focus, or field of study.",
+    highlights: [],
   },
 ];
 
-export const certifications = Array.from({ length: 6 }, () => ({
-  name: "[CERTIFICATION NAME]",
-  org: "[ISSUING ORG]",
-  date: "[DATE]",
-  link: "#", // [CREDENTIAL LINK]
-}));
-
-
+// `credentialUrl` is optional; leave empty to hide the link.
+export const certifications = [
+  {
+    placeholder: true,
+    title: "Certification title",
+    issuer: "Issuing organization",
+    date: "Issue date",
+    image: { src: "", alt: "" },
+    credentialUrl: "",
+  },
+  {
+    placeholder: true,
+    title: "Certification title",
+    issuer: "Issuing organization",
+    date: "Issue date",
+    image: { src: "", alt: "" },
+    credentialUrl: "",
+  },
+  {
+    placeholder: true,
+    title: "Certification title",
+    issuer: "Issuing organization",
+    date: "Issue date",
+    image: { src: "", alt: "" },
+    credentialUrl: "",
+  },
+];

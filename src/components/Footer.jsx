@@ -1,29 +1,71 @@
 import { contactLinks, profile } from "../data/portfolioData";
+import { ScrollFade } from "./ScrollReveal";
 
 export default function Footer({ onReplay }) {
   const email = contactLinks.find((l) => l.label === "Email")?.href;
+  const pill =
+    "inline-flex h-11 items-center rounded-full border border-oat/30 bg-oat/10 px-5 text-sm font-medium text-oat transition-colors";
+
   return (
-    <footer id="contact" className="bg-forest px-5 py-20 text-oat sm:px-8">
-      <div className="mx-auto flex max-w-5xl flex-col items-start gap-8">
-        <h2 className="max-w-2xl font-serif text-4xl font-bold tracking-tight sm:text-5xl">Let's build something together.</h2>
-        <a
-          href={email}
-          className="rounded-full bg-tomato px-7 py-3 text-sm font-semibold text-oat transition hover:brightness-95 active:scale-95"
-        >
-          Say Hello
-        </a>
-        <ul className="flex flex-wrap gap-6 text-sm font-medium">
+    <footer id="contact" className="relative overflow-hidden bg-forest px-5 py-20 text-oat sm:px-8 md:py-28">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(40rem 24rem at 85% 0%, rgba(255,255,255,0.08), transparent 65%), radial-gradient(34rem 22rem at 0% 100%, rgba(242,70,46,0.10), transparent 65%)",
+        }}
+      />
+      <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-8">
+        <ScrollFade className="flex flex-col items-start gap-8">
+        <h2 className="max-w-2xl text-balance text-4xl font-bold tracking-tight sm:text-6xl">
+          Let&rsquo;s build something together.
+        </h2>
+
+        {email ? (
+          <a
+            href={email}
+            className="inline-flex h-12 items-center rounded-full bg-tomato px-8 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-8px_rgba(242,70,46,0.7)] transition active:scale-95"
+          >
+            Say Hello
+          </a>
+        ) : (
+          <button
+            type="button"
+            aria-disabled="true"
+            title="Email not configured yet"
+            className="inline-flex h-12 cursor-not-allowed items-center rounded-full bg-tomato px-8 text-base font-semibold text-white opacity-60"
+          >
+            Say Hello
+          </button>
+        )}
+
+        <ul className="flex flex-wrap gap-3">
           {contactLinks.map((l) => (
             <li key={l.label}>
-              <a href={l.href} target={l.label === "Email" ? undefined : "_blank"} rel="noreferrer" className="underline-offset-4 transition hover:text-tomato hover:underline">
-                {l.label}
-              </a>
+              {l.href ? (
+                <a
+                  href={l.href}
+                  target={l.href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noreferrer"
+                  className={`${pill} hover:bg-oat/20`}
+                >
+                  {l.label}
+                </a>
+              ) : (
+                <span aria-disabled="true" title="Link not configured yet" className={`${pill} cursor-not-allowed opacity-60`}>
+                  {l.label}
+                </span>
+              )}
             </li>
           ))}
         </ul>
-        <div className="flex w-full items-center justify-between border-t border-oat/20 pt-6 text-xs text-oat/60">
+
+        </ScrollFade>
+
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-oat/20 pt-6 text-sm text-oat/80">
           <span>&copy; {new Date().getFullYear()} {profile.name}</span>
-          <button onClick={onReplay} className="transition hover:text-tomato">
+          <button type="button" onClick={onReplay} className="rounded-full px-3 py-2 transition hover:text-white">
             Replay Intro
           </button>
         </div>
@@ -31,6 +73,3 @@ export default function Footer({ onReplay }) {
     </footer>
   );
 }
-
-
-

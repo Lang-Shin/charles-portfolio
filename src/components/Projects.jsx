@@ -1,51 +1,93 @@
-import { motion } from "framer-motion";
-import ScrollReveal from "./ScrollReveal";
+import { motion, useReducedMotion } from "framer-motion";
+import ScrollReveal, { ScrollFade } from "./ScrollReveal";
+import ImagePlaceholder from "./ImagePlaceholder";
 import { projects } from "../data/portfolioData";
+
+// Bento rhythm on a 5-column desktop grid: 3+2, then 2+3. One column on mobile.
+const SPANS = ["md:col-span-3", "md:col-span-2", "md:col-span-2", "md:col-span-3"];
+// Cards 0 and 3 use the solid forest surface, the others use glass.
+const isForest = (i) => i === 0 || i === 3;
+
+function ProjectCard({ p, i }) {
+  const reduce = useReducedMotion();
+  const dark = isForest(i);
+  return (
+    <ScrollFade className={`${SPANS[i % SPANS.length]}`}>
+      <motion.article
+        whileHover={reduce ? undefined : { y: -4 }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        className={`group flex h-full flex-col rounded-[1.75rem] p-3 ${dark ? "surface-forest" : "glass"}`}
+      >
+        <div className="aspect-[16/10] overflow-hidden rounded-[1.25rem] md:aspect-auto md:h-56">
+          <ImagePlaceholder
+            src={p.image?.src}
+            alt={p.image?.alt}
+            label="Project image"
+            className="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          />
+        </div>
+
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{p.title}</h3>
+            {p.placeholder && (
+              <span
+                className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                  dark ? "border-oat/40 text-oat" : "border-forest/30 text-forest/80"
+                }`}
+              >
+                Placeholder
+              </span>
+            )}
+          </div>
+          <p className={`mt-2 text-base leading-relaxed ${dark ? "text-oat/85" : "text-forest/85"}`}>{p.description}</p>
+
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {p.tags.map((t, j) => (
+              <li
+                key={j}
+                className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                  dark ? "border-oat/30 bg-oat/10" : "border-forest/20 bg-white/40"
+                }`}
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-auto flex min-h-11 items-center gap-5 pt-5 text-sm font-semibold">
+            {p.links?.length ? (
+              p.links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {l.label} <span aria-hidden="true">&#8599;</span>
+                </a>
+              ))
+            ) : (
+              <span className={`text-sm font-normal ${dark ? "text-oat/80" : "text-forest/80"}`}>
+                Project links will appear here.
+              </span>
+            )}
+          </div>
+        </div>
+      </motion.article>
+    </ScrollFade>
+  );
+}
 
 export default function Projects() {
   return (
     <ScrollReveal id="projects" eyebrow="Projects" title="Featured work">
-      <div className="grid gap-4 md:grid-cols-2">
-        {projects.map((p, i) => {
-          const filled = i === 0 || i === 3; // bento: alternate filled / outlined
-          return (
-            <motion.article
-              key={i}
-              whileHover={{ y: -4 }}
-              transition={{ type: "spring", stiffness: 300, damping: 22 }}
-              className={`flex flex-col justify-between rounded-3xl p-6 sm:p-8 ${
-                filled ? "bg-forest text-oat" : "border-2 border-forest text-forest"
-              } ${i === 0 ? "md:col-span-2" : ""}`}
-            >
-              <div>
-                <h3 className="font-serif text-2xl font-bold">{p.title}</h3>
-                <p className={`mt-3 leading-relaxed ${filled ? "text-oat/85" : "text-forest/80"}`}>{p.description}</p>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {p.tags.map((t, j) => (
-                    <li
-                      key={j}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                        filled ? "border-oat/40" : "border-forest/40"
-                      }`}
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-6 flex gap-5 text-sm font-semibold">
-                <a href={p.github} target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-tomato hover:underline">
-                  GitHub &#8599;
-                </a>
-                <a href={p.demo} target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-tomato hover:underline">
-                  Live Demo &#8599;
-                </a>
-              </div>
-            </motion.article>
-          );
-        })}
+      <div className="grid gap-4 md:grid-cols-5 md:gap-5">
+        {projects.map((p, i) => (
+          <ProjectCard key={i} p={p} i={i} />
+        ))}
       </div>
     </ScrollReveal>
   );
 }
-

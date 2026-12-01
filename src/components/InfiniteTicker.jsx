@@ -1,36 +1,69 @@
-import { useReducedMotion, motion } from "framer-motion";
+import { useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { tickerItems } from "../data/portfolioData";
 
-function Track({ hidden = false }) {
+// One list repeated so a single group is always wider than a 1920px viewport.
+const REPEAT = 3;
+
+function Group({ hidden = false }) {
   return (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-      {tickerItems.map((w, i) => (
-        <li key={i} className="flex items-center">
-          <span className="px-6 font-serif text-3xl font-bold uppercase tracking-wide text-oat sm:px-10 sm:text-5xl">
-            {w}
-          </span>
-          <span className="text-2xl text-tomato sm:text-4xl" aria-hidden="true">&#10022;</span>
-        </li>
-      ))}
+      {Array.from({ length: REPEAT }).flatMap((_, r) =>
+        tickerItems.map((w) => (
+          <li key={`${r}-${w}`} className="flex items-center">
+            <span className="px-7 text-2xl font-semibold uppercase tracking-[0.12em] text-oat sm:px-10 sm:text-4xl">
+              {w}
+            </span>
+            <span className="text-lg leading-none text-tomato sm:text-2xl" aria-hidden="true">&#10022;</span>
+          </li>
+        ))
+      )}
     </ul>
   );
 }
 
-// Two identical tracks inside a container moved by -50% give a gapless loop.
+// Two identical groups moved by -50% loop without a seam. Pure CSS animation, so
+// it runs on the compositor and can be paused without re-rendering.
 export default function InfiniteTicker() {
   const reduce = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+
   return (
-    <div className="relative overflow-hidden bg-forest py-5 sm:py-6" role="marquee" aria-label={tickerItems.join(", ")}>
-      <motion.div
-        className="flex w-max"
-        animate={reduce ? undefined : { x: ["0%", "-50%"] }}
-        transition={{ ease: "linear", duration: 20, repeat: Infinity }}
-      >
-        <Track />
-        <Track hidden />
-        <Track hidden />
-        <Track hidden />
-      </motion.div>
-    </div>
+    <section aria-label={`Values: ${tickerItems.join(", ")}`} className="relative overflow-hidden bg-forest py-5 sm:py-7">
+      {reduce ? (
+        <ul className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-5">
+          {tickerItems.map((w) => (
+            <li key={w} className="flex items-center">
+              <span className="px-4 text-xl font-semibold uppercase tracking-[0.12em] text-oat">{w}</span>
+              <span className="text-lg text-tomato" aria-hidden="true">&#10022;</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <div
+            className="marquee-mask"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <div className="marquee-track flex w-max" data-paused={paused}>
+              <Group />
+              <Group hidden />
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            aria-label={paused ? "Play ticker animation" : "Pause ticker animation"}
+            className="absolute bottom-1.5 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-oat/25 bg-oat/10 text-oat transition hover:bg-oat/20 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              {paused ? <path d="M7 4l13 8-13 8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
+            </svg>
+          </button>
+        </>
+      )}
+    </section>
   );
 }
