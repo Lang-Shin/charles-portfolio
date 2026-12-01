@@ -21,7 +21,7 @@ export default function Hero({ ready }) {
         style={reduce ? undefined : { opacity, scale }}
         className="sticky top-0 flex h-[100svh] min-h-[600px] items-center justify-center px-5 pt-16 sm:px-8"
       >
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
           <motion.div
             {...item(0)}
             className="mb-8 h-32 w-32 overflow-hidden rounded-[2rem] border-2 border-forest/30 bg-forest/5 sm:h-40 sm:w-40 sm:rounded-[2.5rem]"
@@ -35,13 +35,17 @@ export default function Hero({ ready }) {
             )}
           </motion.div>
 
-          <motion.h1 {...item(1)} className="font-serif text-4xl font-bold tracking-tight text-forest sm:text-6xl">
-            {profile.name}
-          </motion.h1>
-          <motion.p {...item(2)} className="mt-3 text-lg font-medium text-tomato sm:text-xl">
-            {profile.subtitle}
+          <motion.p {...item(1)} className="text-xs font-semibold uppercase tracking-[0.25em] text-forest/70 sm:text-sm">
+            {profile.name} &middot; {profile.role}
           </motion.p>
-          <motion.p {...item(3)} className="mt-5 max-w-xl text-base leading-relaxed text-forest/80 sm:text-lg">
+          <motion.h1
+            {...item(2)}
+            className="mt-4 font-serif text-5xl font-black uppercase leading-[0.95] tracking-tight text-forest sm:text-7xl md:text-8xl"
+          >
+            {profile.headline.text}
+            <em className="font-semibold normal-case italic text-tomato">{profile.headline.accent}</em>
+          </motion.h1>
+          <motion.p {...item(3)} className="mt-5 max-w-2xl text-base leading-relaxed text-forest/80 sm:text-lg">
             {profile.bio}
           </motion.p>
 

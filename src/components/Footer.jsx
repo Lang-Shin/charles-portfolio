@@ -1,7 +1,7 @@
-import { socialLinks, profile } from "../data/portfolioData";
+import { contactLinks, profile } from "../data/portfolioData";
 
 export default function Footer({ onReplay }) {
-  const email = socialLinks.find((l) => l.label === "Email")?.href;
+  const email = contactLinks.find((l) => l.label === "Email")?.href;
   return (
     <footer id="contact" className="bg-forest px-5 py-20 text-oat sm:px-8">
       <div className="mx-auto flex max-w-5xl flex-col items-start gap-8">
@@ -13,7 +13,7 @@ export default function Footer({ onReplay }) {
           Say Hello
         </a>
         <ul className="flex flex-wrap gap-6 text-sm font-medium">
-          {socialLinks.map((l) => (
+          {contactLinks.map((l) => (
             <li key={l.label}>
               <a href={l.href} target={l.label === "Email" ? undefined : "_blank"} rel="noreferrer" className="underline-offset-4 transition hover:text-tomato hover:underline">
                 {l.label}

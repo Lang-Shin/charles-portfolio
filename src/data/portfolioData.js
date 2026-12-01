@@ -8,10 +8,12 @@ export const profile = {
   subtitle: "Software Developer",
   photo: selfie,
   resumeUrl: "#", // [RESUME URL] e.g. "/resume.pdf" (file in /public)
-  bio: "Software developer focused on building efficient, scalable applications and solving complex engineering problems. Dedicated to crafting seamless digital experiences, automating workflows, and turning ideas into reliable, user-centered software.",
+  bio:
+    "I am a software developer focused on architecting resilient web applications, business systems, and digital tools that solve real-world problems. I bridge clean engineering with thoughtful user experience, turning complex requirements into fast, reliable, and intuitive software. Driven by continuous iteration, feedback, and modern tooling, I build practical solutions designed to scale and deliver measurable value.",
+  headline: { text: "I BUILD THINGS THAT ", accent: "work." },
 };
 
-export const tickerItems = ["LEARN", "SOLVE", "BUILD", "SHIP", "AUTOMATE", "IMPROVE"];
+export const tickerItems = ["SHIP", "LEARN", "IMPROVE", "BUILD", "SOLVE", "AUTOMATE"];
 
 // Extra paragraphs shown in the About section.
 export const aboutDetails = [
@@ -19,7 +21,7 @@ export const aboutDetails = [
   "[YOUR BIO - paragraph 2: what you've worked on and how you work.]",
 ];
 
-export const socialLinks = [
+export const contactLinks = [
   { label: "GitHub", href: "https://github.com/[YOUR-HANDLE]" },
   { label: "LinkedIn", href: "https://linkedin.com/in/[YOUR-HANDLE]" },
   { label: "Email", href: "mailto:[YOUR-EMAIL]" },
