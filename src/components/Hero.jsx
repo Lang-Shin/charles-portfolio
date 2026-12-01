@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import Typewriter from "./Typewriter";
 import { profile } from "../data/portfolioData";
 
 export default function Hero({ ready }) {
@@ -43,7 +44,9 @@ export default function Hero({ ready }) {
             className="mt-4 font-serif text-5xl font-black uppercase leading-[0.95] tracking-tight text-forest sm:text-7xl md:text-8xl"
           >
             {profile.headline.text}
-            <em className="font-semibold normal-case italic text-tomato">{profile.headline.accent}</em>
+            <em className="font-semibold normal-case italic text-tomato">
+              <Typewriter text={profile.headline.accent} />
+            </em>
           </motion.h1>
           <motion.p {...item(3)} className="mt-5 max-w-2xl text-base leading-relaxed text-forest/80 sm:text-lg">
             {profile.bio}
