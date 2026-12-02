@@ -23,8 +23,8 @@ export const aboutDetails = [
 
 // Leave `href` empty until you have the real URL; empty entries render as inactive.
 export const contactLinks = [
-  { label: "GitHub", href: "" }, // e.g. "https://github.com/your-handle"
-  { label: "LinkedIn", href: "" }, // e.g. "https://linkedin.com/in/your-handle"
+  { label: "GitHub", href: "https://github.com/Lang-Shin" }, // e.g. "https://github.com/your-handle"
+  { label: "Facebook", href: "https://www.facebook.com/charles.bajura" }, // e.g. "https://linkedin.com/in/your-handle"
   { label: "Email", href: "" }, // e.g. "mailto:you@example.com"
 ];
 
@@ -125,4 +125,10 @@ export const certifications = [
     image: { src: "", alt: "" },
     credentialUrl: "",
   },
+];
+// About headline: each line is a lead phrase plus a highlighted word. Edit freely.
+export const aboutHeadline = [
+  { lead: "I build", word: "front.", bg: "#d4e030" },
+  { lead: "I build", word: "back.", bg: "#a3ef82" },
+  { lead: "I test", word: "everything.", bg: "#fdd835" },
 ];
