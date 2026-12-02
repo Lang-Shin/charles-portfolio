@@ -10,7 +10,7 @@ export const profile = {
   resumeUrl: "", // e.g. "/resume.pdf" (file in /public). Empty = button shows as unavailable.
   bio:
     "I am a software developer focused on architecting resilient web applications, business systems, and digital tools that solve real-world problems. I bridge clean engineering with thoughtful user experience, turning complex requirements into fast, reliable, and intuitive software. Driven by continuous iteration, feedback, and modern tooling, I build practical solutions designed to scale and deliver measurable value.",
-  headline: { text: "I BUILD THINGS THAT ", accent: "work." },
+  headline: { text: "I build things that ", accent: "work." },
 };
 
 export const tickerItems = ["SHIP", "LEARN", "IMPROVE", "BUILD", "SOLVE", "AUTOMATE"];
