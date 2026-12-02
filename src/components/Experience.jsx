@@ -11,7 +11,7 @@ export default function Experience() {
           className="absolute bottom-3 left-[9px] top-3 w-px bg-gradient-to-b from-forest/10 via-forest/30 to-forest/10"
         />
         {experience.map((t, i) => (
-          <ScrollFade as="li" key={i} delay={i * 24} className="relative pb-6 pl-10 last:pb-0 sm:pl-12">
+          <ScrollFade as="li" key={i} lift delay={i * 24} className="relative pb-6 pl-10 last:pb-0 sm:pl-12">
             <span
               aria-hidden="true"
               className={`absolute left-0 top-7 h-[19px] w-[19px] rounded-full border-2 ${

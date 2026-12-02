@@ -146,7 +146,7 @@ function CertCarousel({ items, animated }) {
 
   return (
     <>
-      <ScrollFade>
+      <ScrollFade lift>
         <div
           ref={viewport}
           role="region"
@@ -209,7 +209,7 @@ export default function Certifications() {
   if (items.length === 0) {
     body = (
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <ScrollFade>
+        <ScrollFade lift>
           <p className="glass rounded-[1.5rem] p-6 text-forest/85">Certifications will appear here.</p>
         </ScrollFade>
       </div>
@@ -217,7 +217,7 @@ export default function Certifications() {
   } else if (items.length === 1) {
     body = (
       <div className="mx-auto flex max-w-6xl justify-center px-5 sm:px-8">
-        <ScrollFade>
+        <ScrollFade lift>
           <CertCard c={items[0]} />
         </ScrollFade>
       </div>

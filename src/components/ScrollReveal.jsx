@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
 /* ------------------------------------------------------------------ *
- *  <ScrollFade>      opacity for ONE content group, driven by its viewport position
+ *  <ScrollFade>      opacity (and, for containers, a small lift) for ONE content group, driven by\n *                    its viewport position
  *  <SectionHeader>   eyebrow and heading as two independent groups
  *  <ScrollReveal>    section shell (ambient light + header)
  *
@@ -15,8 +15,9 @@ import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScrol
  *     Scrolling back therefore retraces the same curve, with no state and no one-time flag.
  *  3. The rendered opacity is a spring that follows the target (useSpring). All smoothing happens
  *     here and only here; scrollY itself is never smoothed or animated.
- *
- * Only opacity is animated: no transform, scale, blur or filter.
+ *  4. Containers (`lift`) also get a translateY from 24px to 0 that is tied to the same entry
+ *     progress and smoothed by its own spring with the same parameters. Nothing else animates:
+ *     no scale, blur or filter. Transforms never move layout, and measurement ignores them.
  * ------------------------------------------------------------------ */
 
 // ---- tuning -----------------------------------------------------------------
@@ -26,6 +27,7 @@ export const SCROLL_FADE = {
   minRange: 96, // px floor for the fade zone
   maxRangeShare: 0.34, // the two fade zones may use at most this share of the space below the navbar each
   minEndRange: 120, // px of scroll an element near the end of the page keeps to finish fading in
+  lift: 24, // px of upward travel for containers (`lift`): starts 24px low, ends at 0
   // Critical damping is 2 * sqrt(stiffness * mass) = 15.49. The starting guess of 25 is
   // overdamped (ratio 1.6): opacity trailed the scroll by ~0.15 to 0.3 and took ~0.5 s to settle
   // after scrolling stopped. 15.5 follows wheel steps without overshoot and settles in ~0.1 s.
@@ -36,10 +38,11 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const clamp01 = (v) => clamp(v, 0, 1);
 
 /**
- * Target opacity of a group, 0..1.
- * All lengths are px. `top` is the group's document offset, `maxScroll` the last reachable scrollY.
+ * Target state of a group: `opacity` 0..1 and `enter` 0..1 (progress of the entry ramp only, which
+ * drives the lift). All lengths are px. `top` is the group's document offset, `maxScroll` the last
+ * reachable scrollY.
  */
-export function fadeTarget({ top, height, delay = 0, exit = true, scrollY, viewportH, maxScroll }) {
+export function fadeState({ top, height, delay = 0, exit = true, scrollY, viewportH, maxScroll }) {
   const C = SCROLL_FADE;
   // Fade zone height: ~28% of the viewport, but short viewports (landscape phones) cap it so a
   // reading area always remains between the top and bottom zones.
@@ -64,7 +67,7 @@ export function fadeTarget({ top, height, delay = 0, exit = true, scrollY, viewp
     keep = 1 - clamp01((scrollY - x0) / Math.max(1, x1 - x0));
   }
 
-  return enter * keep;
+  return { opacity: enter * keep, enter };
 }
 
 // ---- one animated content group ---------------------------------------------
@@ -74,9 +77,13 @@ export function fadeTarget({ top, height, delay = 0, exit = true, scrollY, viewp
  * @param exit   set false for content at the very end of the page (footer). It still fades in but
  *               never fades out, so it stays visible when the page cannot scroll any further.
  *
+ * @param lift   containers only: also translate from 24px below to 0 as the group enters. Progress
+ *               is the same entry ramp as the opacity, eased out so it lands with no speed. The
+ *               exit is opacity only. Reversible, no scaling.
+ *
  * Do not nest ScrollFade inside ScrollFade: opacities would multiply.
  */
-export function ScrollFade({ as = "div", className = "", children, delay = 0, exit = true, style, ...rest }) {
+export function ScrollFade({ as = "div", className = "", children, delay = 0, exit = true, lift = false, style, ...rest }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const geo = useRef({ top: 0, height: 0, maxScroll: 0, ready: false });
@@ -84,6 +91,8 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
   const lastY = useRef(0);
   const target = useMotionValue(1);
   const opacity = useSpring(target, SCROLL_FADE.spring);
+  const yTarget = useMotionValue(0);
+  const y = useSpring(yTarget, SCROLL_FADE.spring);
   const { scrollY } = useScroll();
   const Tag = motion[as];
 
@@ -97,13 +106,19 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
       const sy = scrollY.get();
       const jumped = Math.abs(sy - lastY.current) > vh * 1.25;
       lastY.current = sy;
-      const next = focused.current
-        ? 1
-        : fadeTarget({ top: g.top, height: g.height, delay, exit, scrollY: sy, viewportH: vh, maxScroll: g.maxScroll });
-      target.set(next);
-      if (snap === true || jumped) opacity.jump(next);
+      const s = focused.current
+        ? { opacity: 1, enter: 1 }
+        : fadeState({ top: g.top, height: g.height, delay, exit, scrollY: sy, viewportH: vh, maxScroll: g.maxScroll });
+      target.set(s.opacity);
+      const hard = snap === true || jumped;
+      if (hard) opacity.jump(s.opacity);
+      if (lift) {
+        const ny = SCROLL_FADE.lift * (1 - s.enter) * (1 - s.enter); // ease-out: lands with zero speed
+        yTarget.set(ny);
+        if (hard) y.jump(ny);
+      }
     },
-    [scrollY, delay, exit, target, opacity],
+    [scrollY, delay, exit, lift, target, opacity, yTarget, y],
   );
 
   useMotionValueEvent(scrollY, "change", () => apply(false));
@@ -160,7 +175,7 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
       ref={ref}
       data-scroll-fade=""
       className={className}
-      style={reduce ? style : { ...style, opacity }}
+      style={reduce ? style : lift ? { ...style, opacity, y } : { ...style, opacity }}
       onFocus={onFocus}
       onBlur={onBlur}
       {...rest}

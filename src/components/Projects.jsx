@@ -13,7 +13,7 @@ function ProjectCard({ p, i }) {
   const dark = isForest(i);
   return (
     // Right-hand card of each row starts a little later, so a row reveals left to right.
-    <ScrollFade delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
+    <ScrollFade lift delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
       <motion.article
         whileHover={reduce ? undefined : { y: -5 }}
         transition={{ type: "spring", stiffness: 320, damping: 24 }}

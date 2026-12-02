@@ -19,7 +19,7 @@ export default function About() {
         {/* One glass card per stack group, each revealed on its own and a little later than the last */}
         <div className="space-y-4">
           {groups.map(([group, items], gi) => (
-            <ScrollFade key={group} delay={60 + gi * 56} className="glass rounded-[1.5rem] p-5 sm:p-6">
+            <ScrollFade key={group} lift delay={60 + gi * 56} className="glass rounded-[1.5rem] p-5 sm:p-6">
               <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-forest/75">{group}</h3>
               <ul className="flex flex-wrap gap-2">
                 {items.map((t) => (
