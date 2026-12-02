@@ -1,75 +1,78 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
 /* ------------------------------------------------------------------ *
- * Scroll-driven reveal system
+ *  <ScrollFade>      opacity for ONE content group, driven by its viewport position
+ *  <SectionHeader>   eyebrow and heading as two independent groups
+ *  <ScrollReveal>    section shell (ambient light + header)
  *
- *  <SmoothScrollProvider>   one lightly-damped copy of scrollY for the whole page
- *  <ScrollFade>             opacity + translateY + scale for ONE content group
- *  <SectionHeader>          eyebrow and heading as two independent groups
- *  <ScrollReveal>           section shell (ambient light + header)
+ * How it works
+ *  1. The group's layout position is measured once (offset chain, so it is never affected by a
+ *     transform) and re-measured when the page or the group changes size.
+ *  2. On every scroll the raw scrollY gives a TARGET opacity: a pure function of where the group
+ *     sits in the viewport. 0 -> 1 as its top edge rises through the bottom fade zone, 1 -> 0 as
+ *     its bottom edge sinks through the top fade zone, 1 in between (the reading area).
+ *     Scrolling back therefore retraces the same curve, with no state and no one-time flag.
+ *  3. The rendered opacity is a spring that follows the target (useSpring). All smoothing happens
+ *     here and only here; scrollY itself is never smoothed or animated.
  *
- * Every value is a pure function of (element geometry, scroll position), so scrolling back
- * reverses it exactly. Nothing is stored in React state while scrolling.
+ * Only opacity is animated: no transform, scale, blur or filter.
  * ------------------------------------------------------------------ */
 
 // ---- tuning -----------------------------------------------------------------
-export const SCROLL_MOTION = {
+export const SCROLL_FADE = {
   navInset: 72, // px covered by the fixed navbar. The exit fade finishes here.
-  enterBand: [180, 280], // px of scroll over which an element fades/slides in (min, max)
-  exitBand: [180, 240], // px of remaining visible height over which it fades out
-  enterY: [32, 42], // px of upward travel on entry (small phones, desktop)
-  exitY: 15, // px of upward drift on exit
-  enterScale: 0.96,
-  exitScale: 0.97,
-  // Light damping on scrollY so stepped mouse-wheel input still looks continuous.
-  spring: { type: "spring", stiffness: 1000, damping: 63, mass: 1, restDelta: 0.4, restSpeed: 0.4 },
+  range: 0.28, // fade zone height as a share of the viewport height (top zone and bottom zone)
+  minRange: 96, // px floor for the fade zone
+  maxRangeShare: 0.34, // the two fade zones may use at most this share of the space below the navbar each
+  minEndRange: 120, // px of scroll an element near the end of the page keeps to finish fading in
+  // Critical damping is 2 * sqrt(stiffness * mass) = 15.49. The starting guess of 25 is
+  // overdamped (ratio 1.6): opacity trailed the scroll by ~0.15 to 0.3 and took ~0.5 s to settle
+  // after scrolling stopped. 15.5 follows wheel steps without overshoot and settles in ~0.1 s.
+  spring: { stiffness: 100, damping: 15.5, mass: 0.6 },
 };
-
-// Minimum scroll distance left for an entry that would otherwise start at the very end of the page.
-const MIN_END_RANGE = 120;
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const clamp01 = (v) => clamp(v, 0, 1);
-const ease = (t) => t * t * (3 - 2 * t);
 
-// ---- shared smoothed scroll -------------------------------------------------
-const SmoothCtx = createContext(null);
+/**
+ * Target opacity of a group, 0..1.
+ * All lengths are px. `top` is the group's document offset, `maxScroll` the last reachable scrollY.
+ */
+export function fadeTarget({ top, height, delay = 0, exit = true, scrollY, viewportH, maxScroll }) {
+  const C = SCROLL_FADE;
+  // Fade zone height: ~28% of the viewport, but short viewports (landscape phones) cap it so a
+  // reading area always remains between the top and bottom zones.
+  const F = clamp(viewportH * C.range, C.minRange, Math.max(C.minRange / 2, (viewportH - C.navInset) * C.maxRangeShare));
 
-export function SmoothScrollProvider({ children }) {
-  const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  // Starts at 0 and syncs after the first commit. Reading window.scrollY during render forces a
-  // layout while React is still mounting a short document, which makes the browser abandon
-  // restoring the saved scroll position on reload.
-  const smooth = useMotionValue(0);
-  const ctl = useRef(null);
+  // ENTER. Starts when the group's top edge reaches the bottom of the viewport (plus `delay`) and
+  // is complete once that edge has risen F px. A group near the end of the page can't rise that
+  // far, so its ramp ends at the last reachable scroll position and starts early enough to stay
+  // visible as a ramp.
+  const s1 = Math.min(top - viewportH + delay + F, maxScroll);
+  const s0 = Math.min(top - viewportH + delay, s1 - C.minEndRange);
+  const enter = clamp01((scrollY - s0) / Math.max(1, s1 - s0));
 
-  useLayoutEffect(() => {
-    smooth.set(window.scrollY);
-  }, [smooth]);
+  // EXIT. Starts when the group's bottom edge is F px below the navbar and finishes at the navbar,
+  // so a group is always gone before its last pixel leaves the screen. It can never begin above
+  // scrollY 0, so whatever is on screen at the top of the page is fully opaque. A group taller than
+  // the reading area simply stays at 1 until its bottom edge reaches the top zone.
+  let keep = 1;
+  if (exit) {
+    const x1 = top + height - C.navInset;
+    const x0 = Math.max(0, x1 - F);
+    keep = 1 - clamp01((scrollY - x0) / Math.max(1, x1 - x0));
+  }
 
-  useMotionValueEvent(scrollY, "change", (v) => {
-    ctl.current?.stop();
-    // Large jumps (anchor links, scroll restoration, reloads) snap, so nothing flashes through
-    // intermediate states. Normal scrolling is followed by a short critically-damped spring.
-    if (reduce || Math.abs(v - smooth.get()) > window.innerHeight * 1.25) {
-      smooth.set(v);
-      return;
-    }
-    ctl.current = animate(smooth, v, SCROLL_MOTION.spring);
-  });
-
-  useEffect(() => () => ctl.current?.stop(), []);
-  return <SmoothCtx.Provider value={smooth}>{children}</SmoothCtx.Provider>;
+  return enter * keep;
 }
 
 // ---- one animated content group ---------------------------------------------
 /**
- * @param delay  extra px of scroll before this element starts entering. Gives grouped items a
+ * @param delay  extra px of scroll before this group starts fading in. Gives grouped items a
  *               spatial stagger that stays reversible (unlike a timed delay).
- * @param exit   set false for content at the very end of the page (footer). It still reveals on
- *               the way in but never fades out, so it stays visible when the page cannot scroll further.
+ * @param exit   set false for content at the very end of the page (footer). It still fades in but
+ *               never fades out, so it stays visible when the page cannot scroll any further.
  *
  * Do not nest ScrollFade inside ScrollFade: opacities would multiply.
  */
@@ -78,60 +81,39 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
   const ref = useRef(null);
   const geo = useRef({ top: 0, height: 0, maxScroll: 0, ready: false });
   const focused = useRef(false);
-  const opacity = useMotionValue(1);
-  const y = useMotionValue(0);
-  const scale = useMotionValue(1);
-  const smooth = useContext(SmoothCtx);
+  const lastY = useRef(0);
+  const target = useMotionValue(1);
+  const opacity = useSpring(target, SCROLL_FADE.spring);
   const { scrollY } = useScroll();
-  const source = smooth ?? scrollY;
   const Tag = motion[as];
 
-  const apply = useCallback(() => {
-    const g = geo.current;
-    if (!g.ready) return;
-    if (focused.current) {
-      opacity.set(1);
-      y.set(0);
-      scale.set(1);
-      return;
-    }
-    const M = SCROLL_MOTION;
-    const vh = window.innerHeight;
-    let sy = source.get();
-    if (g.maxScroll - sy < 2) sy = g.maxScroll; // the damped value stops a hair short of the true bottom
-    // Short viewports (landscape phones) get proportionally shorter bands so the reading area
-    // between the two fade zones never disappears.
-    const f = clamp(vh / 700, 0.55, 1);
-    const enterBand = clamp(vh * 0.28, M.enterBand[0] * f, M.enterBand[1]);
-    const exitBand = clamp(vh * 0.24, M.exitBand[0] * f, M.exitBand[1]);
-    const enterY = vh < 700 ? M.enterY[0] : M.enterY[1];
+  // `snap` skips the spring: used for the first measurement, resizes and large jumps (anchor
+  // links, scroll restoration), so nothing flashes through intermediate opacities.
+  const apply = useCallback(
+    (snap) => {
+      const g = geo.current;
+      if (!g.ready) return;
+      const vh = window.innerHeight;
+      const sy = scrollY.get();
+      const jumped = Math.abs(sy - lastY.current) > vh * 1.25;
+      lastY.current = sy;
+      const next = focused.current
+        ? 1
+        : fadeTarget({ top: g.top, height: g.height, delay, exit, scrollY: sy, viewportH: vh, maxScroll: g.maxScroll });
+      target.set(next);
+      if (snap === true || jumped) opacity.jump(next);
+    },
+    [scrollY, delay, exit, target, opacity],
+  );
 
-    // ENTER: starts the moment the element's top edge reaches the viewport bottom (+delay).
-    // Content near the end of the page cannot scroll any higher, so its start is pulled back
-    // to leave at least MIN_END_RANGE px of scroll to finish in. It always ends at 1.
-    const s0 = Math.min(g.top - vh + delay, g.maxScroll - MIN_END_RANGE);
-    const s1 = Math.min(s0 + enterBand, g.maxScroll);
-    const enter = clamp01((sy - s0) / Math.max(1, s1 - s0));
-
-    // EXIT: how much of the element is still visible below the navbar, relative to the band.
-    // 1 while the element sits in the reading area, 0 once it is behind the navbar.
-    const keep = exit ? clamp01((g.top + g.height - sy - M.navInset) / exitBand) : 1;
-
-    const e = ease(enter);
-    const k = ease(keep);
-    opacity.set(e * k);
-    y.set((1 - e) * enterY - (1 - k) * M.exitY);
-    scale.set((M.enterScale + (1 - M.enterScale) * e) * (M.exitScale + (1 - M.exitScale) * k));
-  }, [source, delay, exit, opacity, y, scale]);
-
-  useMotionValueEvent(source, "change", apply);
+  useMotionValueEvent(scrollY, "change", () => apply(false));
 
   useLayoutEffect(() => {
     if (reduce) return;
     const el = ref.current;
     if (!el) return;
 
-    // Layout position via the offsetParent chain: unaffected by our own transform.
+    // Layout position via the offsetParent chain: unaffected by any transform.
     const measure = () => {
       let top = 0;
       for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
@@ -141,7 +123,7 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
         maxScroll: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
         ready: true,
       };
-      apply();
+      apply(true);
     };
 
     measure();
@@ -165,12 +147,12 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
   // Content that has keyboard focus must stay fully visible.
   const onFocus = () => {
     focused.current = true;
-    apply();
+    apply(false);
   };
   const onBlur = (e) => {
     if (e.currentTarget.contains(e.relatedTarget)) return;
     focused.current = false;
-    apply();
+    apply(false);
   };
 
   return (
@@ -178,7 +160,7 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
       ref={ref}
       data-scroll-fade=""
       className={className}
-      style={reduce ? style : { ...style, opacity, y, scale }}
+      style={reduce ? style : { ...style, opacity }}
       onFocus={onFocus}
       onBlur={onBlur}
       {...rest}
