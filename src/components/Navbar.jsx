@@ -114,7 +114,7 @@ export default function Navbar({ onReplay }) {
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-7">
         <span
           aria-hidden={!open}
-          className={`text-sm font-semibold uppercase tracking-[0.08em] text-oat transition-opacity duration-500 ${open ? "opacity-100 delay-300" : "opacity-0"}`}
+          className={`text-sm font-semibold uppercase tracking-[0.08em] text-ink transition-opacity duration-500 ${open ? "opacity-100 delay-300" : "opacity-0"}`}
         >
           {profile.name}
         </span>
@@ -125,7 +125,7 @@ export default function Navbar({ onReplay }) {
           aria-expanded={open}
           aria-controls="site-menu"
           className={`menu-toggle pointer-events-auto group flex items-center gap-3 rounded-full px-3 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
-            open ? "text-oat" : "text-forest"
+            open ? "text-ink" : "text-ink"
           }`}
         >
           <span className="relative block h-[1.1em] overflow-hidden">
@@ -141,7 +141,7 @@ export default function Navbar({ onReplay }) {
         </button>
       </div>
 
-      <div id="site-menu" data-open={open} inert={!open} className="menu-overlay fixed inset-0 z-50 bg-forest text-oat">
+      <div id="site-menu" data-open={open} inert={!open} className="menu-overlay fixed inset-0 z-50 bg-panel text-ink">
         <div className="flex h-full flex-col px-5 pb-6 pt-24 sm:px-10 sm:pb-8">
           <nav aria-label="Primary" className="flex flex-1 items-center">
             <ul className="menu-list flex w-full flex-col">
@@ -159,7 +159,7 @@ export default function Navbar({ onReplay }) {
                       <span className="block overflow-hidden pb-[0.08em]">
                         <span className="menu-text block text-[clamp(2.5rem,8.5vw,6.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]" style={{ "--i": i }}>
                           {l.label}
-                          <span className="menu-arrow ml-4 inline-block text-tomato" aria-hidden="true">&rarr;</span>
+                          <span className="menu-arrow ml-4 inline-block text-accent" aria-hidden="true">&rarr;</span>
                         </span>
                       </span>
                     </a>
@@ -169,7 +169,7 @@ export default function Navbar({ onReplay }) {
             </ul>
           </nav>
 
-          <div className="menu-foot flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs uppercase tracking-[0.14em] text-oat/60">
+          <div className="menu-foot flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs uppercase tracking-[0.14em] text-ink/60">
             <span>{profile.role}</span>
             <button
               type="button"
@@ -177,12 +177,12 @@ export default function Navbar({ onReplay }) {
                 setOpen(false);
                 onReplay?.();
               }}
-              className="uppercase tracking-[0.14em] transition-colors hover:text-oat"
+              className="uppercase tracking-[0.14em] transition-colors hover:text-ink"
             >
               Replay intro
             </button>
             {email ? (
-              <a href={email} className="transition-colors hover:text-oat">
+              <a href={email} className="transition-colors hover:text-ink">
                 {email.replace(/^mailto:/, "")}
               </a>
             ) : (

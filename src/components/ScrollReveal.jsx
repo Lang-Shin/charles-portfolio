@@ -310,13 +310,13 @@ export function Stage({ as = "div", n = 1, className = "", children, style, ...r
 // ---- section pieces ---------------------------------------------------------
 const TONES = {
   about:
-    "radial-gradient(48rem 30rem at 100% 8%, rgba(29,74,53,0.12), transparent 62%), radial-gradient(30rem 22rem at 0% 92%, rgba(242,70,46,0.05), transparent 65%)",
+    "radial-gradient(48rem 30rem at 100% 8%, rgba(139,92,246,0.12), transparent 62%), radial-gradient(30rem 22rem at 0% 92%, rgba(34,211,238,0.05), transparent 65%)",
   projects:
-    "radial-gradient(44rem 30rem at 0% 12%, rgba(29,74,53,0.11), transparent 62%), radial-gradient(40rem 28rem at 100% 85%, rgba(242,70,46,0.055), transparent 65%)",
+    "radial-gradient(44rem 30rem at 0% 12%, rgba(139,92,246,0.12), transparent 62%), radial-gradient(40rem 28rem at 100% 85%, rgba(34,211,238,0.055), transparent 65%)",
   experience:
-    "radial-gradient(46rem 32rem at 0% 55%, rgba(29,74,53,0.12), transparent 62%), radial-gradient(28rem 20rem at 100% 10%, rgba(242,70,46,0.045), transparent 65%)",
+    "radial-gradient(46rem 32rem at 0% 55%, rgba(139,92,246,0.12), transparent 62%), radial-gradient(28rem 20rem at 100% 10%, rgba(34,211,238,0.045), transparent 65%)",
   certifications:
-    "radial-gradient(60rem 30rem at 50% 40%, rgba(29,74,53,0.11), transparent 64%), radial-gradient(28rem 20rem at 92% 100%, rgba(242,70,46,0.05), transparent 65%)",
+    "radial-gradient(60rem 30rem at 50% 40%, rgba(139,92,246,0.12), transparent 64%), radial-gradient(28rem 20rem at 92% 100%, rgba(34,211,238,0.05), transparent 65%)",
 };
 
 // Static ambient light that gives the glass surfaces something to refract. No animation.
@@ -343,9 +343,9 @@ export function SectionHeader({ eyebrow, title }) {
       {eyebrow && (
         <ScrollFade
           as="p"
-          className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-forest/80"
+          className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-ink/80"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-tomato" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(34,211,238,0.8)]" aria-hidden="true" />
           {eyebrow}
         </ScrollFade>
       )}
@@ -353,7 +353,7 @@ export function SectionHeader({ eyebrow, title }) {
         <ScrollFade
           as="h2"
           delay={36}
-          className="text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.025em] text-forest sm:text-5xl"
+          className="text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.025em] bg-linear-to-r from-ink via-sky-200 to-violet-300 bg-clip-text pb-[0.12em] text-transparent sm:text-5xl"
         >
           {title}
         </ScrollFade>

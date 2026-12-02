@@ -5,20 +5,32 @@ import { useReducedMotion } from "framer-motion";
  * Neural-network particle field: drifting nodes, links between neighbours, signals that travel
  * along the links, and a cursor that pulls nearby nodes and links to them.
  *
- * One fixed full-viewport canvas on top of the page (pointer-events: none, so it never blocks a
- * click), under the navbar and menu. Nodes over a section marked `data-dark` are drawn in oat,
- * everywhere else in forest green, so the field reads on both backgrounds.
+ * One fixed full-viewport canvas that sits behind the page content and above the colour backdrop
+ * (pointer-events: none, so it never blocks a click). Its colours are the backdrop's own: cyan,
+ * violet and a little pink, so the particles read as part of the background glow.
  *
  * Cost: plain 2D canvas, no library. Node count scales with screen area (max 90), pixel ratio is
  * capped at 2, and the loop stops while the tab is hidden.
  */
-const LINK = 140; // max link length in CSS px
-const CURSOR = 170; // cursor reach
+const LINK = 150; // max link length in CSS px
+const CURSOR = 180; // cursor reach
 const MAX_PULSES = 6;
 
-const FOREST = "29,74,53";
-const OAT = "238,229,212";
-const TOMATO = "242,70,46";
+// [rgb, weight]. Cyan and violet match the backdrop glows.
+const COLORS = [
+  ["34,211,238", 5], // cyan
+  ["167,139,250", 5], // violet
+  ["125,180,252", 3], // blue
+  ["244,114,182", 1], // pink
+];
+const TOTAL_WEIGHT = COLORS.reduce((s, [, w]) => s + w, 0);
+const pickColor = () => {
+  let r = Math.random() * TOTAL_WEIGHT;
+  for (const [c, w] of COLORS) {
+    if ((r -= w) <= 0) return c;
+  }
+  return COLORS[0][0];
+};
 
 export default function ParticleField() {
   const canvasRef = useRef(null);
@@ -37,17 +49,19 @@ export default function ParticleField() {
     let raf = 0;
     let running = false;
     const mouse = { x: -9999, y: -9999, on: false };
-    let darkEls = [];
 
-    const makeNode = () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: 1.2 + Math.random() * 1.6,
-      accent: Math.random() < 0.14,
-      dark: false,
-    });
+    const makeNode = () => {
+      const r = 1.2 + Math.random() * 1.8;
+      return {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r,
+        c: pickColor(),
+        glow: r > 2.4,
+      };
+    };
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -64,18 +78,8 @@ export default function ParticleField() {
       pulses = [];
     };
 
-    const findDark = () => {
-      darkEls = Array.from(document.querySelectorAll("[data-dark]"));
-    };
-
     const step = (animate) => {
       ctx.clearRect(0, 0, w, h);
-
-      // Which nodes sit over a dark section right now.
-      const rects = darkEls.map((el) => el.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < h);
-      for (const n of nodes) {
-        n.dark = rects.some((r) => n.y >= r.top && n.y <= r.bottom);
-      }
 
       if (animate) {
         for (const n of nodes) {
@@ -110,7 +114,7 @@ export default function ParticleField() {
         }
       }
 
-      // Links
+      // Links, tinted with the colour of the node they start from
       const edges = [];
       ctx.lineWidth = 1;
       for (let i = 0; i < nodes.length; i++) {
@@ -122,7 +126,7 @@ export default function ParticleField() {
           const d2 = dx * dx + dy * dy;
           if (d2 > LINK * LINK) continue;
           const t = 1 - Math.sqrt(d2) / LINK;
-          ctx.strokeStyle = `rgba(${a.dark ? OAT : FOREST},${(t * 0.28).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${a.c},${(t * 0.34).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
@@ -138,7 +142,7 @@ export default function ParticleField() {
           const dy = mouse.y - n.y;
           const d = Math.hypot(dx, dy);
           if (d > CURSOR) continue;
-          ctx.strokeStyle = `rgba(${TOMATO},${((1 - d / CURSOR) * 0.5).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(34,211,238,${((1 - d / CURSOR) * 0.6).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(mouse.x, mouse.y);
@@ -146,9 +150,18 @@ export default function ParticleField() {
         }
       }
 
-      // Nodes
+      // Nodes (the larger ones carry a soft halo)
       for (const n of nodes) {
-        ctx.fillStyle = `rgba(${n.accent ? TOMATO : n.dark ? OAT : FOREST},${n.accent ? 0.8 : 0.5})`;
+        if (n.glow) {
+          const halo = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 7);
+          halo.addColorStop(0, `rgba(${n.c},0.35)`);
+          halo.addColorStop(1, `rgba(${n.c},0)`);
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(${n.c},0.85)`;
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fill();
@@ -173,12 +186,13 @@ export default function ParticleField() {
         const b = nodes[p.b];
         const x = a.x + (b.x - a.x) * p.t;
         const y = a.y + (b.y - a.y) * p.t;
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, 9);
-        glow.addColorStop(0, `rgba(${TOMATO},0.9)`);
-        glow.addColorStop(1, `rgba(${TOMATO},0)`);
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, 12);
+        glow.addColorStop(0, "rgba(255,255,255,0.95)");
+        glow.addColorStop(0.3, `rgba(${a.c},0.7)`);
+        glow.addColorStop(1, `rgba(${a.c},0)`);
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -212,7 +226,6 @@ export default function ParticleField() {
     };
 
     resize();
-    findDark();
     if (reduce) {
       step(false); // one still frame, no motion
     } else {
@@ -232,5 +245,5 @@ export default function ParticleField() {
     };
   }, [reduce]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }} />;
 }

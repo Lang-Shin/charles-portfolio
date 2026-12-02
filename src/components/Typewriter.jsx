@@ -37,7 +37,7 @@ export default function Typewriter({ text, className = "" }) {
         {text.slice(0, n)}
         {!reduce && (
           <motion.span
-            className="ml-[0.06em] inline-block h-[0.78em] w-[0.055em] translate-y-[0.06em] rounded-full bg-tomato"
+            className="ml-[0.06em] inline-block h-[0.78em] w-[0.055em] translate-y-[0.06em] rounded-full bg-accent"
             animate={idle ? { opacity: [1, 1, 0, 0] } : { opacity: 1 }}
             transition={idle ? { duration: 1.1, repeat: Infinity, times: [0, 0.5, 0.5, 1] } : { duration: 0 }}
           />

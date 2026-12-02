@@ -1,9 +1,15 @@
 @import "tailwindcss";
 
+/* Dark colour system, 60-30-10:
+   60%  canvas  #070A14  page background (near-black navy)
+   30%  panel   #0E1324  cards, ticker, footer, menu
+   10%  accent  #22D3EE  cyan, paired with violet #8B5CF6 for gradients and glows
+   ink is the light text colour. */
 @theme {
-  --color-oat: #eee5d4;
-  --color-forest: #1d4a35;
-  --color-tomato: #f2462e;
+  --color-canvas: #070a14;
+  --color-panel: #0e1324;
+  --color-accent: #22d3ee;
+  --color-ink: #eef2ff;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   --font-serif: var(--font-sans);
 }
@@ -13,11 +19,12 @@ html {
   /* Anchor links land with the section heading clear of the navbar and its fade zone. */
   scroll-padding-top: clamp(6rem, 22vh, 10rem);
   overflow-x: clip;
+  background: #070a14;
+  color-scheme: dark;
 }
 
 body {
-  background: #eee5d4;
-  color: #1d4a35;
+  color: #eef2ff;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -37,34 +44,34 @@ li {
   text-wrap: pretty;
 }
 
-/* Page-wide ambient light: Oatmilk canvas, forest pools, a trace of tomato. Static. */
+/* A faint engineering grid that fades out toward the edges. Static. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(64rem 40rem at 90% -10%, rgba(29, 74, 53, 0.13), transparent 62%),
-    radial-gradient(50rem 36rem at -10% 40%, rgba(242, 70, 46, 0.06), transparent 62%),
-    radial-gradient(56rem 38rem at 70% 110%, rgba(29, 74, 53, 0.11), transparent 62%),
-    radial-gradient(40rem 30rem at 30% 62%, rgba(29, 74, 53, 0.05), transparent 66%);
+  background-image:
+    linear-gradient(rgba(238, 242, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(238, 242, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000, transparent 78%);
 }
 
 ::selection {
-  background: #f2462e;
-  color: #fff;
+  background: #22d3ee;
+  color: #070a14;
 }
 
 :focus-visible {
-  outline: 2px solid #f2462e;
+  outline: 2px solid #22d3ee;
   outline-offset: 3px;
 }
 
-/* ---------- Liquid-glass surfaces ----------
-   Layers, back to front: backdrop blur (static, never animated) -> tinted gradient body
-   -> specular sheen + low rim light (::after) -> gradient edge ring (::before)
-   -> inset top highlight and layered soft shadows.
+/* ---------- Glass surfaces ----------
+   Layers, back to front: backdrop blur (static, never animated) -> panel-tinted gradient body
+   -> specular sheen (::after) -> gradient edge ring (::before) -> inset top highlight and soft shadows.
    Only box-shadow and background-color ever transition, and only on hover.
    In @layer components so Tailwind utilities (absolute, rounded-*, ...) can still override. */
 :root {
@@ -79,78 +86,46 @@ body::before {
 
 @layer components {
   .glass,
-  .glass-nav,
-  .surface-forest {
+  .surface-panel {
     position: relative;
     isolation: isolate;
-    border: 1px solid rgba(29, 74, 53, 0.1);
+    border: 1px solid rgba(238, 242, 255, 0.1);
   }
 
-  .glass,
-  .glass-nav {
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-  }
-
-  /* Oatmilk glass: bright cream where light enters (top-left), a trace of forest toward the far
-     corner so the card reads as a surface against the Oatmilk canvas. */
   .glass {
-    background:
-      linear-gradient(155deg, rgba(255, 254, 250, 0.76) 0%, rgba(249, 243, 231, 0.52) 44%, rgba(232, 226, 208, 0.42) 100%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    background: linear-gradient(155deg, rgba(30, 38, 70, 0.55) 0%, rgba(14, 19, 36, 0.62) 50%, rgba(10, 14, 28, 0.7) 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-      0 1px 1px rgba(29, 74, 53, 0.05),
-      0 6px 14px -4px rgba(29, 74, 53, 0.1),
-      0 22px 40px -18px rgba(29, 74, 53, 0.24),
-      0 46px 70px -42px rgba(29, 74, 53, 0.2);
+      inset 0 1px 0 rgba(238, 242, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      0 8px 16px -6px rgba(0, 0, 0, 0.45),
+      0 24px 44px -20px rgba(0, 0, 0, 0.6);
     transition: box-shadow 0.45s var(--ease-out), background-color 0.45s var(--ease-out);
   }
 
-  .glass-nav {
-    --nav-blur: 24px;
-    -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(180%);
-    backdrop-filter: blur(var(--nav-blur)) saturate(180%);
-    background: linear-gradient(180deg, rgba(252, 248, 239, 0.8), rgba(240, 232, 215, 0.68));
+  /* Highlighted panel: a violet-to-cyan glow inside, used for alternate cards. */
+  .surface-panel {
+    color: #eef2ff;
+    border-color: rgba(139, 92, 246, 0.3);
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgba(139, 92, 246, 0.28), transparent 60%),
+      radial-gradient(80% 60% at 100% 100%, rgba(34, 211, 238, 0.18), transparent 60%),
+      linear-gradient(155deg, #151b34 0%, #0e1324 60%, #0a0f1f 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-      0 1px 1px rgba(29, 74, 53, 0.06),
-      0 8px 20px -8px rgba(29, 74, 53, 0.2);
-    transition: box-shadow 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
-  }
-  .glass-nav[data-scrolled="true"] {
-    background: linear-gradient(180deg, rgba(252, 248, 239, 0.88), rgba(240, 232, 215, 0.8));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.07),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.24),
-      0 1px 1px rgba(29, 74, 53, 0.07),
-      0 16px 34px -12px rgba(29, 74, 53, 0.3);
-  }
-
-  /* Solid forest surface (the 30% structural colour) with the same edge treatment. */
-  .surface-forest {
-    color: #eee5d4;
-    border-color: rgba(255, 255, 255, 0.07);
-    background: linear-gradient(155deg, #286248 0%, #1d4a35 52%, #17402e 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-      0 1px 1px rgba(29, 74, 53, 0.2),
-      0 8px 16px -6px rgba(29, 74, 53, 0.4),
-      0 24px 42px -18px rgba(29, 74, 53, 0.5),
-      0 46px 70px -40px rgba(29, 74, 53, 0.4);
+      inset 0 1px 0 rgba(238, 242, 255, 0.14),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      0 8px 16px -6px rgba(0, 0, 0, 0.5),
+      0 26px 50px -22px rgba(139, 92, 246, 0.35),
+      0 46px 70px -40px rgba(0, 0, 0, 0.6);
     transition: box-shadow 0.45s var(--ease-out);
   }
 
   /* Specular sheen from the top-left plus a faint rim of light along the bottom edge. */
   .glass::after,
-  .glass-nav::after,
-  .surface-forest::after {
+  .surface-panel::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -158,52 +133,43 @@ body::before {
     border-radius: inherit;
     pointer-events: none;
     background:
-      radial-gradient(120% 80% at 8% -12%, rgba(255, 255, 255, 0.52), transparent 56%),
-      linear-gradient(to top, rgba(255, 255, 255, 0.16), transparent 20%);
-    opacity: 0.85;
+      radial-gradient(120% 80% at 8% -12%, rgba(238, 242, 255, 0.1), transparent 56%),
+      linear-gradient(to top, rgba(238, 242, 255, 0.03), transparent 20%);
+    opacity: 0.9;
     transition: opacity 0.45s var(--ease-out);
-  }
-  .surface-forest::after {
-    background:
-      radial-gradient(120% 70% at 8% -12%, rgba(255, 255, 255, 0.17), transparent 58%),
-      linear-gradient(to top, rgba(255, 255, 255, 0.05), transparent 18%);
   }
   .glass:hover::after {
     opacity: 1;
   }
-  /* Restrained elevation: the shadow deepens a little, nothing else moves here. */
+  /* Restrained elevation: the shadow deepens and a cyan-violet glow appears under the card. */
   .glass:hover {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.28),
-      0 1px 1px rgba(29, 74, 53, 0.06),
-      0 8px 18px -4px rgba(29, 74, 53, 0.12),
-      0 26px 46px -18px rgba(29, 74, 53, 0.27),
-      0 52px 76px -42px rgba(29, 74, 53, 0.22);
+      inset 0 1px 0 rgba(238, 242, 255, 0.16),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      0 10px 20px -6px rgba(0, 0, 0, 0.5),
+      0 28px 56px -22px rgba(34, 211, 238, 0.28),
+      0 40px 70px -36px rgba(139, 92, 246, 0.3);
   }
-  .surface-forest:hover {
+  .surface-panel:hover {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-      0 1px 1px rgba(29, 74, 53, 0.22),
-      0 10px 20px -6px rgba(29, 74, 53, 0.44),
-      0 28px 48px -18px rgba(29, 74, 53, 0.54),
-      0 52px 76px -40px rgba(29, 74, 53, 0.42);
+      inset 0 1px 0 rgba(238, 242, 255, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      0 10px 20px -6px rgba(0, 0, 0, 0.5),
+      0 30px 56px -20px rgba(139, 92, 246, 0.5),
+      0 52px 76px -40px rgba(34, 211, 238, 0.3);
   }
 
-  /* Gradient edge ring (bright where light hits, faint where it doesn't). Only where the
-     browser can mask it to a 1px ring; otherwise the plain border above stays. */
+  /* Gradient edge ring: cyan where light hits, violet on the far side. Only where the browser
+     can mask it to a 1px ring; otherwise the plain border above stays. */
   @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
     .glass,
-    .glass-nav,
-    .surface-forest {
+    .surface-panel {
       border-color: transparent;
     }
     .glass::before,
-    .glass-nav::before,
-    .surface-forest::before {
+    .surface-panel::before {
       content: "";
       position: absolute;
       inset: -1px;
@@ -211,193 +177,81 @@ body::before {
       padding: 1px;
       border-radius: inherit;
       pointer-events: none;
-      background: linear-gradient(140deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.24) 32%, rgba(29, 74, 53, 0.14) 70%, rgba(255, 255, 255, 0.7));
+      background: linear-gradient(140deg, rgba(34, 211, 238, 0.5), rgba(238, 242, 255, 0.06) 36%, rgba(139, 92, 246, 0.14) 68%, rgba(139, 92, 246, 0.5));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
       mask-composite: exclude;
     }
-    .surface-forest::before {
-      background: linear-gradient(140deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.22));
+    .surface-panel::before {
+      background: linear-gradient(140deg, rgba(167, 139, 250, 0.8), rgba(139, 92, 246, 0.12) 40%, rgba(34, 211, 238, 0.12) 65%, rgba(34, 211, 238, 0.7));
     }
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
-      background: rgba(246, 240, 228, 0.97);
-    }
-    .glass-nav,
-    .glass-nav[data-scrolled="true"] {
-      background: rgba(241, 234, 220, 0.98);
+      background: rgba(14, 19, 36, 0.97);
     }
   }
 
   /* ---------- Pills (technology tags, contact links) ----------
-     Small tinted glass chips. They sit on glass already, so they carry no backdrop blur of their own. */
+     Small tinted chips. They sit on glass already, so they carry no backdrop blur of their own. */
   .pill {
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.38));
+    border: 1px solid rgba(238, 242, 255, 0.14);
+    background: linear-gradient(180deg, rgba(238, 242, 255, 0.1), rgba(238, 242, 255, 0.03));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
-      0 1px 2px rgba(29, 74, 53, 0.1),
-      0 6px 12px -6px rgba(29, 74, 53, 0.2);
-    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+      inset 0 1px 0 rgba(238, 242, 255, 0.1),
+      0 4px 10px -4px rgba(0, 0, 0, 0.45);
+    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
   }
   .pill:hover {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
+    border-color: rgba(34, 211, 238, 0.6);
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(139, 92, 246, 0.16));
     box-shadow:
-      inset 0 1px 0 #fff,
-      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
-      0 1px 2px rgba(29, 74, 53, 0.12),
-      0 8px 14px -6px rgba(29, 74, 53, 0.26);
+      inset 0 1px 0 rgba(238, 242, 255, 0.16),
+      0 6px 16px -4px rgba(34, 211, 238, 0.35);
   }
   .pill-dark {
-    border: 1px solid rgba(238, 229, 212, 0.26);
-    background: linear-gradient(180deg, rgba(238, 229, 212, 0.2), rgba(238, 229, 212, 0.08));
+    border: 1px solid rgba(238, 242, 255, 0.18);
+    background: linear-gradient(180deg, rgba(238, 242, 255, 0.1), rgba(238, 242, 255, 0.04));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
-      0 4px 10px -4px rgba(0, 0, 0, 0.3);
-    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+      inset 0 1px 0 rgba(238, 242, 255, 0.12),
+      0 4px 10px -4px rgba(0, 0, 0, 0.45);
+    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
   }
   a.pill-dark:hover {
-    background: linear-gradient(180deg, rgba(238, 229, 212, 0.32), rgba(238, 229, 212, 0.16));
+    border-color: rgba(34, 211, 238, 0.6);
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(139, 92, 246, 0.16));
   }
 
   /* ---------- Buttons ---------- */
-  /* Tomato primary: the brand red with a soft top light, a thin lit edge and layered shadow. */
-  .btn-tomato {
-    background-color: #f2462e;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 52%, rgba(120, 20, 8, 0.1) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+  /* Primary: cyan-to-violet gradient with a lit edge and a coloured glow. */
+  .btn-accent {
+    color: #070a14;
+    background-image: linear-gradient(120deg, #22d3ee 0%, #7dd3fc 45%, #a78bfa 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.42),
-      inset 0 -1px 0 rgba(120, 20, 8, 0.2),
-      0 1px 2px rgba(150, 30, 14, 0.4),
-      0 10px 22px -8px rgba(242, 70, 46, 0.7);
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(30, 20, 90, 0.2),
+      0 1px 2px rgba(0, 0, 0, 0.4),
+      0 12px 30px -8px rgba(34, 211, 238, 0.55),
+      0 18px 40px -12px rgba(139, 92, 246, 0.45);
     transition: box-shadow 0.3s var(--ease-out), filter 0.3s var(--ease-out);
   }
-  .btn-tomato:hover {
+  .btn-accent:hover {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      inset 0 -1px 0 rgba(120, 20, 8, 0.2),
-      0 1px 2px rgba(150, 30, 14, 0.45),
-      0 14px 28px -8px rgba(242, 70, 46, 0.78);
-    filter: saturate(1.06) brightness(1.03);
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -1px 0 rgba(30, 20, 90, 0.2),
+      0 1px 2px rgba(0, 0, 0, 0.45),
+      0 16px 38px -8px rgba(34, 211, 238, 0.75),
+      0 24px 48px -12px rgba(139, 92, 246, 0.6);
+    filter: saturate(1.1) brightness(1.06);
   }
-  .btn-tomato:active {
+  .btn-accent:active {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.25),
-      inset 0 -1px 0 rgba(120, 20, 8, 0.15),
-      0 1px 1px rgba(150, 30, 14, 0.35),
-      0 4px 10px -4px rgba(242, 70, 46, 0.6);
-  }
-
-  /* Floating navigation surfaces: a light, thin glass. Static blur; only background and shadow change
-     (slightly, once the page has scrolled) so the bar stays readable over any content. */
-  .nav-glass {
-    background-color: rgba(250, 246, 236, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
-    box-shadow:
-      0 0 0 1px rgba(29, 74, 53, 0.07),
-      0 1px 2px rgba(29, 74, 53, 0.05),
-      0 8px 22px -14px rgba(29, 74, 53, 0.24);
-    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), color 0.3s var(--ease-out);
-  }
-  .nav-glass[data-elevated="true"] {
-    background-color: rgba(250, 246, 236, 0.8);
-    box-shadow:
-      0 0 0 1px rgba(29, 74, 53, 0.09),
-      0 2px 4px rgba(29, 74, 53, 0.06),
-      0 14px 30px -14px rgba(29, 74, 53, 0.32);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .nav-glass,
-    .nav-glass[data-elevated="true"] {
-      background-color: rgba(246, 240, 228, 0.97);
-    }
-  }
-
-  /* Mobile menu: height 0 -> content via grid rows, so it is a native transition (no JS measuring).
-     Closed, it is also invisible, which keeps it out of the accessibility tree and tab order. */
-  .mobile-menu {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    transition: grid-template-rows 0.38s var(--ease-out), opacity 0.22s var(--ease-out), visibility 0s linear 0.38s;
-  }
-  .mobile-menu[data-open="true"] {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    visibility: visible;
-    transition: grid-template-rows 0.38s var(--ease-out), opacity 0.3s var(--ease-out) 0.04s, visibility 0s;
-  }
-  .mobile-menu > div {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  /* Hero buttons. Quiet, flat-ish surfaces; hover and press are short compositor transforms. */
-  .btn-forest,
-  .btn-glass {
-    transition: transform 0.28s var(--ease-out), background-color 0.28s var(--ease-out), border-color 0.28s var(--ease-out),
-      box-shadow 0.28s var(--ease-out);
-  }
-  /* Forest Green primary: solid #1D4A35, a hairline lit edge, one soft shadow. */
-  .btn-forest {
-    background-color: #1d4a35;
-    color: #eee5d4;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 1px 2px rgba(29, 74, 53, 0.22),
-      0 8px 18px -10px rgba(29, 74, 53, 0.5);
-  }
-  /* Translucent glass secondary: restrained fill, thin border, static blur. */
-  .btn-glass {
-    color: #1d4a35;
-    background-color: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(29, 74, 53, 0.16);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.8),
-      0 1px 2px rgba(29, 74, 53, 0.06),
-      0 8px 18px -12px rgba(29, 74, 53, 0.26);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .btn-forest:hover {
-      background-color: #245a42;
-      transform: translateY(-1px);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 1px 2px rgba(29, 74, 53, 0.24),
-        0 12px 22px -10px rgba(29, 74, 53, 0.55);
-    }
-    .btn-glass:not([aria-disabled="true"]):hover {
-      background-color: rgba(255, 255, 255, 0.62);
-      border-color: rgba(29, 74, 53, 0.24);
-      transform: translateY(-1px);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        0 1px 2px rgba(29, 74, 53, 0.08),
-        0 12px 22px -12px rgba(29, 74, 53, 0.3);
-    }
-  }
-  .btn-forest:active,
-  .btn-glass:not([aria-disabled="true"]):active {
-    transform: scale(0.98);
-    transition-duration: 0.12s;
-  }
-  .btn-forest:active {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 1px 1px rgba(29, 74, 53, 0.2),
-      0 3px 8px -4px rgba(29, 74, 53, 0.45);
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 1px 1px rgba(0, 0, 0, 0.35),
+      0 4px 12px -4px rgba(34, 211, 238, 0.55);
   }
 
   /* Press feedback for plain (non-Framer) buttons and links: a short scale on the compositor. */
@@ -410,6 +264,65 @@ body::before {
   }
 }
 
+/* ---------- Animated backdrop ----------
+   Three large radial glows drifting slowly behind everything. Plain gradients moved with
+   transform only (no blur filter), so they stay on the compositor. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop span {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.backdrop span:nth-child(1) {
+  width: 70vw;
+  height: 70vw;
+  top: -28vw;
+  right: -20vw;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.34), transparent 65%);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+.backdrop span:nth-child(2) {
+  width: 60vw;
+  height: 60vw;
+  top: 30vh;
+  left: -26vw;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.22), transparent 65%);
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+.backdrop span:nth-child(3) {
+  width: 55vw;
+  height: 55vw;
+  bottom: -30vw;
+  right: 8vw;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.24), transparent 65%);
+  animation: drift-c 38s ease-in-out infinite alternate;
+}
+@keyframes drift-a {
+  to {
+    transform: translate3d(-9vw, 10vh, 0) scale(1.12);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate3d(12vw, -8vh, 0) scale(1.08);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate3d(-14vw, -9vh, 0) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop span {
+    animation: none;
+  }
+}
 /* ---------- Ticker ---------- */
 @keyframes marquee {
   from {
@@ -479,25 +392,15 @@ body::before {
   }
   .glass,
   .glass::after,
-  .glass-nav,
-  .surface-forest,
-  .surface-forest::after,
+  .surface-panel,
+  .surface-panel::after,
   .pill,
   .pill-dark,
-  .nav-glass,
-  .mobile-menu,
-  .mobile-menu[data-open="true"],
-  .btn-tomato,
-  .btn-forest,
-  .btn-glass,
+  .btn-accent,
   .press {
     transition: none;
   }
-  .press:active,
-  .btn-forest:hover,
-  .btn-forest:active,
-  .btn-glass:hover,
-  .btn-glass:active {
+  .press:active {
     transform: none;
   }
 }
@@ -508,6 +411,7 @@ body::before {
    transition lives on the default state, so hover-in and hover-out are equally smooth. Unrelated to
    the scroll animations, which act on ancestors only. */
 .portrait {
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.4), 0 30px 80px -24px rgba(34, 211, 238, 0.4), 0 20px 60px -20px rgba(139, 92, 246, 0.45);
   position: relative;
   isolation: isolate; /* keeps the rounded clip reliable while the child is transformed */
   overflow: hidden;
@@ -536,6 +440,10 @@ body::before {
 
 /* ---------- Full-screen menu ---------- */
 .menu-overlay {
+  background:
+    radial-gradient(60rem 38rem at 88% 0%, rgba(139, 92, 246, 0.32), transparent 62%),
+    radial-gradient(50rem 34rem at 0% 100%, rgba(34, 211, 238, 0.2), transparent 62%),
+    #070a14;
   clip-path: inset(0 0 100% 0);
   visibility: hidden;
   transition: clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s linear 0.7s;
@@ -579,12 +487,12 @@ body::before {
   opacity: 0.28;
 }
 .menu-num {
-  color: rgb(238 229 212 / 0.5);
+  color: rgb(238 242 255 / 0.5);
 }
 .menu-link:hover .menu-num,
 .menu-link:focus-visible .menu-num,
 .menu-link[aria-current="true"] .menu-num {
-  color: var(--color-tomato);
+  color: var(--color-accent);
 }
 .menu-arrow {
   opacity: 0;

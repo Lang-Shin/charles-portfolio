@@ -127,7 +127,7 @@ export const certifications = [
 ];
 // About headline: each line is a lead phrase plus a highlighted word. Edit freely.
 export const aboutHeadline = [
-  { lead: "I build", word: "front.", bg: "#d4e030" },
-  { lead: "I build", word: "back.", bg: "#a3ef82" },
-  { lead: "I test", word: "everything.", bg: "#fdd835" },
+  { lead: "I build", word: "front.", bg: "#22d3ee" },
+  { lead: "I build", word: "back.", bg: "#a78bfa" },
+  { lead: "I test", word: "everything.", bg: "#f0abfc" },
 ];

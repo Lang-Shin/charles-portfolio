@@ -90,14 +90,14 @@ export default function HelloSplash({ onLeave, onDone }) {
       role="dialog"
       aria-modal="true"
       aria-label="Welcome"
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-oat"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-canvas"
       style={{ pointerEvents: leaving ? "none" : "auto" }}
       initial={{ opacity: 1 }}
       animate={{ opacity: leaving ? 0 : 1 }}
       transition={{ duration: leaving ? 0.8 : 0, ease: [0.4, 0, 0.2, 1] }}
       onAnimationComplete={() => leaving && finish()}
     >
-      {/* Ambient light: a soft forest pool behind the lettering and a faint warm edge. */}
+      {/* Ambient light: a soft violet and cyan pool behind the lettering and a faint warm edge. */}
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -106,7 +106,7 @@ export default function HelloSplash({ onLeave, onDone }) {
         transition={{ duration: reduce ? 0.2 : 1.1, ease: "easeOut" }}
         style={{
           background:
-            "radial-gradient(40rem 26rem at 50% 48%, rgba(29,74,53,0.13), transparent 65%), radial-gradient(34rem 24rem at 82% 8%, rgba(29,74,53,0.07), transparent 70%), radial-gradient(30rem 22rem at 10% 95%, rgba(242,70,46,0.05), transparent 70%)",
+            "radial-gradient(40rem 26rem at 50% 48%, rgba(139,92,246,0.22), transparent 65%), radial-gradient(34rem 24rem at 82% 8%, rgba(34,211,238,0.1), transparent 70%), radial-gradient(30rem 22rem at 10% 95%, rgba(34,211,238,0.05), transparent 70%)",
         }}
       />
 
@@ -114,7 +114,7 @@ export default function HelloSplash({ onLeave, onDone }) {
         ref={skipRef}
         type="button"
         onClick={leave}
-        className="glass absolute right-4 top-4 rounded-full px-4 py-2 text-sm font-medium text-forest transition active:scale-95 hover:bg-white/50 sm:right-6 sm:top-6"
+        className="glass absolute right-4 top-4 rounded-full px-4 py-2 text-sm font-medium text-ink transition active:scale-95 hover:bg-ink/10 sm:right-6 sm:top-6"
       >
         Skip
       </button>
@@ -132,9 +132,9 @@ export default function HelloSplash({ onLeave, onDone }) {
         >
           <defs>
             <linearGradient id={bodyId} x1="0" y1="0" x2="520" y2="220" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#2c6a4b" stopOpacity="0.9" />
-              <stop offset="0.5" stopColor="#1d4a35" stopOpacity="0.82" />
-              <stop offset="1" stopColor="#24593f" stopOpacity="0.88" />
+              <stop offset="0" stopColor="#67e8f9" stopOpacity="0.95" />
+              <stop offset="0.5" stopColor="#a78bfa" stopOpacity="0.92" />
+              <stop offset="1" stopColor="#f0abfc" stopOpacity="0.95" />
             </linearGradient>
             <linearGradient id={sweepId} x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -142,9 +142,9 @@ export default function HelloSplash({ onLeave, onDone }) {
               <stop offset="1" stopColor="#fff" stopOpacity="0" />
             </linearGradient>
             <radialGradient id={dotId} cx="0.34" cy="0.3" r="0.8">
-              <stop offset="0" stopColor="#ff9c8a" />
-              <stop offset="0.5" stopColor="#f2462e" />
-              <stop offset="1" stopColor="#c93720" />
+              <stop offset="0" stopColor="#a5f3fc" />
+              <stop offset="0.5" stopColor="#22d3ee" />
+              <stop offset="1" stopColor="#0e7490" />
             </radialGradient>
             <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="220">
               <path d={HELLO_PATH} stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
@@ -155,8 +155,8 @@ export default function HelloSplash({ onLeave, onDone }) {
           <motion.path
             d={HELLO_PATH}
             transform="translate(0 7)"
-            stroke="#1d4a35"
-            strokeOpacity="0.13"
+            stroke="#8b5cf6"
+            strokeOpacity="0.35"
             strokeWidth="13"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -176,7 +176,7 @@ export default function HelloSplash({ onLeave, onDone }) {
             animate={{ pathLength: 1 }}
             transition={t(0.35, 1.7, [0.45, 0.05, 0.25, 1])}
           />
-          {/* translucent forest body, the main write-on stroke */}
+          {/* translucent gradient body, the main write-on stroke */}
           <motion.path
             d={HELLO_PATH}
             stroke={`url(#${bodyId})`}
@@ -233,7 +233,7 @@ export default function HelloSplash({ onLeave, onDone }) {
             animate={{ scale: 1, opacity: 1 }}
             transition={reduce ? { duration: 0.2, delay: 0.3 } : { delay: 1.9, type: "spring", stiffness: 260, damping: 20 }}
           >
-            <circle cx="468" cy="172" r="12" fill="#1d4a35" fillOpacity="0.12" transform="translate(0 4)" />
+            <circle cx="468" cy="172" r="12" fill="#22d3ee" fillOpacity="0.3" transform="translate(0 4)" />
             <circle cx="468" cy="170" r="10.5" fill={`url(#${dotId})`} />
             <circle cx="468" cy="170" r="10.5" stroke="#fff" strokeOpacity="0.45" strokeWidth="1" />
             <ellipse cx="462.5" cy="166" rx="3.6" ry="2.2" fill="#fff" fillOpacity="0.75" transform="rotate(-30 462.5 166)" />

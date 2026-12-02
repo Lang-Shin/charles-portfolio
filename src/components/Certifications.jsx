@@ -19,13 +19,13 @@ function CertCard({ c }) {
         <ImagePlaceholder src={c.image?.src} alt={c.image?.alt} label="Certificate image" />
       </Stage>
       <div className="flex flex-1 flex-col p-5">
-        <Stage as="h3" n={2} className="text-lg font-semibold tracking-tight text-forest">
+        <Stage as="h3" n={2} className="text-lg font-semibold tracking-tight text-ink">
           {c.title}
         </Stage>
-        <Stage as="p" n={3} className="mt-0.5 text-base text-forest/85">
+        <Stage as="p" n={3} className="mt-0.5 text-base text-ink/85">
           {c.issuer}
         </Stage>
-        <Stage as="p" n={3} className="mt-3 text-sm text-forest/80">
+        <Stage as="p" n={3} className="mt-3 text-sm text-ink/80">
           {c.date}
         </Stage>
         <Stage n={4} className="mt-auto flex items-center justify-between gap-3 pt-4">
@@ -34,15 +34,15 @@ function CertCard({ c }) {
               href={c.credentialUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-sm font-semibold text-forest underline-offset-4 hover:underline"
+              className="text-sm font-semibold text-ink underline-offset-4 hover:underline"
             >
               View credential <span aria-hidden="true">&#8599;</span>
             </a>
           ) : (
-            <span className="text-sm text-forest/80">Credential link (optional)</span>
+            <span className="text-sm text-ink/80">Credential link (optional)</span>
           )}
           {c.placeholder && (
-            <span className="rounded-full border border-forest/30 px-2.5 py-0.5 text-xs font-medium text-forest/80">
+            <span className="rounded-full border border-ink/30 px-2.5 py-0.5 text-xs font-medium text-ink/80">
               Placeholder
             </span>
           )}
@@ -200,7 +200,7 @@ export default function Certifications() {
     body = (
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <ScrollFade lift>
-          <p className="glass rounded-[1.75rem] p-6 text-forest/85">Certifications will appear here.</p>
+          <p className="glass rounded-[1.75rem] p-6 text-ink/85">Certifications will appear here.</p>
         </ScrollFade>
       </div>
     );

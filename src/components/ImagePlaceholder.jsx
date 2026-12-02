@@ -16,10 +16,10 @@ export default function ImagePlaceholder({ src, alt = "", label = "Image placeho
     <div
       role="img"
       aria-label={label}
-      className={`flex h-full w-full flex-col items-center justify-center gap-2 text-forest/80 ${className}`}
+      className={`flex h-full w-full flex-col items-center justify-center gap-2 text-ink/80 ${className}`}
       style={{
         background:
-          "linear-gradient(135deg, rgba(29,74,53,0.14), rgba(238,229,212,0.75) 60%, rgba(255,252,245,0.9))",
+          "linear-gradient(135deg, rgba(34,211,238,0.16), rgba(14,19,36,0.9) 60%, rgba(139,92,246,0.3))",
       }}
     >
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

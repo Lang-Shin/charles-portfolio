@@ -5,19 +5,19 @@ import { projects } from "../data/portfolioData";
 
 // Bento rhythm on a 5-column desktop grid: 3+2, then 2+3. One column on mobile.
 const SPANS = ["md:col-span-3", "md:col-span-2", "md:col-span-2", "md:col-span-3"];
-// Cards 0 and 3 use the solid forest surface, the others use glass.
-const isForest = (i) => i === 0 || i === 3;
+// Cards 0 and 3 use the highlighted panel surface, the others use glass.
+const isHighlighted = (i) => i === 0 || i === 3;
 
 function ProjectCard({ p, i }) {
   const reduce = useReducedMotion();
-  const dark = isForest(i);
+  const dark = isHighlighted(i);
   return (
     // Right-hand card of each row starts a little later, so a row reveals left to right.
     <ScrollFade lift stages delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
       <motion.article
         whileHover={reduce ? undefined : { y: -3 }}
         transition={{ type: "spring", stiffness: 320, damping: 24 }}
-        className={`group flex h-full flex-col rounded-[1.75rem] p-3 ${dark ? "surface-forest" : "glass"}`}
+        className={`group flex h-full flex-col rounded-[1.75rem] p-3 ${dark ? "surface-panel" : "glass"}`}
       >
         <Stage n={1} className="aspect-[16/10] overflow-hidden rounded-[1.1rem] md:aspect-auto md:h-56">
           <ImagePlaceholder
@@ -34,14 +34,14 @@ function ProjectCard({ p, i }) {
             {p.placeholder && (
               <span
                 className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                  dark ? "border-oat/40 text-oat" : "border-forest/30 text-forest/80"
+                  dark ? "border-ink/40 text-ink" : "border-ink/30 text-ink/80"
                 }`}
               >
                 Placeholder
               </span>
             )}
           </Stage>
-          <Stage as="p" n={3} className={`mt-2 text-base leading-relaxed ${dark ? "text-oat/85" : "text-forest/85"}`}>
+          <Stage as="p" n={3} className={`mt-2 text-base leading-relaxed ${dark ? "text-ink/85" : "text-ink/85"}`}>
             {p.description}
           </Stage>
 
@@ -70,7 +70,7 @@ function ProjectCard({ p, i }) {
                 </a>
               ))
             ) : (
-              <span className={`text-sm font-normal ${dark ? "text-oat/80" : "text-forest/80"}`}>
+              <span className={`text-sm font-normal ${dark ? "text-ink/80" : "text-ink/80"}`}>
                 Project links will appear here.
               </span>
             )}

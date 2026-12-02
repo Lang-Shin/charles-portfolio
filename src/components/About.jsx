@@ -3,8 +3,6 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ScrollFade, Stage } from "./ScrollReveal";
 import { aboutDetails, aboutHeadline, techStack } from "../data/portfolioData";
 
-const DARK = "#12140e";
-
 export default function About() {
   const reduce = useReducedMotion();
   const groups = Object.entries(techStack);
@@ -14,9 +12,9 @@ export default function About() {
   const [hovered, setHovered] = useState(-1);
 
   return (
-    <section id="about" data-dark style={{ backgroundColor: DARK }} className="relative isolate overflow-hidden px-5 py-20 text-[#fff6f0] sm:px-8 md:py-28">
+    <section id="about" className="relative isolate overflow-hidden px-5 py-20 text-ink sm:px-8 md:py-28">
       <div className="mx-auto max-w-6xl">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#fff6f0]/50">// MANIFESTO</p>
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink/50">// MANIFESTO</p>
 
         {/* Headline: each last word is a card. The cards overlap like a fanned deck; hovering one
             lifts it above the rest. The reveal is driven by the heading itself (not each card), so it
@@ -48,7 +46,7 @@ export default function About() {
                       initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
                       animate={{ clipPath: show ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)" }}
                       transition={{ duration: 0.8, delay: 0.15 + i * 0.18, ease: [0.76, 0, 0.24, 1] }}
-                      className="block px-[0.12em] py-[0.08em] leading-none text-[#12140e]"
+                      className="block px-[0.12em] py-[0.08em] leading-none text-canvas"
                       style={{ backgroundColor: l.bg }}
                     >
                       {l.word}
@@ -60,7 +58,7 @@ export default function About() {
           </span>
         </h2>
         <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-          <div className="max-w-sm space-y-4 text-sm leading-[1.8] text-[#fff6f0]/80 sm:text-base">
+          <div className="max-w-sm space-y-4 text-sm leading-[1.8] text-ink/80 sm:text-base">
             {aboutDetails.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -70,7 +68,7 @@ export default function About() {
           <div className="space-y-4">
             {groups.map(([group, items], gi) => (
               <ScrollFade key={group} lift stages delay={60 + gi * 56} className="glass rounded-[1.75rem] p-5 sm:p-7">
-                <Stage as="h3" n={2} className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-forest/75">
+                <Stage as="h3" n={2} className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink/75">
                   {group}
                 </Stage>
                 <Stage as="ul" n={4} className="flex flex-wrap gap-2">
@@ -79,7 +77,7 @@ export default function About() {
                       key={t}
                       whileHover={reduce ? undefined : { y: -1 }}
                       transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                      className="pill cursor-default rounded-full px-3.5 py-1.5 text-sm font-medium text-forest"
+                      className="pill cursor-default rounded-full px-3.5 py-1.5 text-sm font-medium text-ink"
                     >
                       {t}
                     </motion.li>
