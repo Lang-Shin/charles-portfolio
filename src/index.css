@@ -5,7 +5,7 @@
   --color-forest: #1d4a35;
   --color-tomato: #f2462e;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
-  --font-serif: "EB Garamond", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-sans);
 }
 
 html {

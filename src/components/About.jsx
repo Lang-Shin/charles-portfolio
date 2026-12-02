@@ -16,12 +16,12 @@ export default function About() {
   return (
     <section id="about" style={{ backgroundColor: DARK }} className="relative isolate overflow-hidden px-5 py-20 text-[#fff6f0] sm:px-8 md:py-28">
       <div className="mx-auto max-w-6xl">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#fff6f0]/50">// About</p>
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#fff6f0]/50">// MANIFESTO</p>
 
         {/* Headline: each last word is a card. The cards overlap like a fanned deck; hovering one
             lifts it above the rest. The reveal is driven by the heading itself (not each card), so it
             can never stay hidden. */}
-        <h2 ref={headRef} className="mt-6 font-[Oswald,Impact,sans-serif] text-[clamp(2.2rem,8vw,7.5rem)] font-bold uppercase leading-[0.92]">
+        <h2 ref={headRef} className="mt-6 text-[clamp(1.75rem,6.2vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.03em]">
           <span className="sr-only">{aboutHeadline.map((l) => `${l.lead} ${l.word}`).join(" ")}</span>
           <span aria-hidden="true" className="flex flex-col items-start">
             {aboutHeadline.map((l, i) => {
@@ -60,8 +60,11 @@ export default function About() {
           </span>
         </h2>
         <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-          <ScrollFade stages delay={24} className="max-w-md space-y-4 font-mono text-sm leading-[1.8] text-[#fff6f0]/75">
-          </ScrollFade>
+          <div className="max-w-sm space-y-4 text-sm leading-[1.8] text-[#fff6f0]/80 sm:text-base">
+            {aboutDetails.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
 
           {/* One glass card per stack group */}
           <div className="space-y-4">

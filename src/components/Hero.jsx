@@ -31,7 +31,7 @@ export default function Hero({ ready }) {
           className="mt-6 text-balance text-[2.6rem] font-bold uppercase leading-[0.98] tracking-[-0.04em] text-forest sm:text-7xl lg:text-[5.5rem]"
         >
           {profile.headline.text}
-          <em className="font-serif font-normal normal-case italic tracking-[-0.02em] text-tomato">
+          <em className="font-semibold normal-case italic tracking-[-0.03em] text-tomato">
             <Typewriter text={profile.headline.accent} />
           </em>
         </motion.h1>
@@ -40,7 +40,7 @@ export default function Hero({ ready }) {
         <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
           <motion.p
             {...item(2)}
-            className="font-serif text-pretty text-[1.35rem] leading-[1.55] text-forest sm:text-[1.6rem] lg:text-[1.75rem]"
+            className="text-pretty text-lg leading-[1.7] text-forest/85 sm:text-xl lg:text-[1.375rem]"
           >
             {profile.bio}
           </motion.p>

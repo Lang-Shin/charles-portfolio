@@ -17,8 +17,7 @@ export const tickerItems = ["SHIP", "LEARN", "IMPROVE", "BUILD", "SOLVE", "AUTOM
 
 // Extra paragraphs shown in the About section.
 export const aboutDetails = [
-  "[YOUR BIO - paragraph 1: background and what drives you.]",
-  "[YOUR BIO - paragraph 2: what you've worked on and how you work.]",
+  "One person instead of a distributed team: interface, API, database, pipeline and tests, in a single pair of hands. Nothing gets lost between departments, because there are no departments.",
 ];
 
 // Leave `href` empty until you have the real URL; empty entries render as inactive.
