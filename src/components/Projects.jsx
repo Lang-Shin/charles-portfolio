@@ -15,11 +15,11 @@ function ProjectCard({ p, i }) {
     // Right-hand card of each row starts a little later, so a row reveals left to right.
     <ScrollFade lift stages delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
       <motion.article
-        whileHover={reduce ? undefined : { y: -5 }}
+        whileHover={reduce ? undefined : { y: -3 }}
         transition={{ type: "spring", stiffness: 320, damping: 24 }}
         className={`group flex h-full flex-col rounded-[1.75rem] p-3 ${dark ? "surface-forest" : "glass"}`}
       >
-        <Stage n={1} className="aspect-[16/10] overflow-hidden rounded-[1.25rem] md:aspect-auto md:h-56">
+        <Stage n={1} className="aspect-[16/10] overflow-hidden rounded-[1.1rem] md:aspect-auto md:h-56">
           <ImagePlaceholder
             src={p.image?.src}
             alt={p.image?.alt}
@@ -28,7 +28,7 @@ function ProjectCard({ p, i }) {
           />
         </Stage>
 
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
           <Stage n={2} className="flex items-start justify-between gap-3">
             <h3 className="text-xl font-semibold tracking-[-0.015em] sm:text-2xl">{p.title}</h3>
             {p.placeholder && (
@@ -49,11 +49,7 @@ function ProjectCard({ p, i }) {
             {p.tags.map((t, j) => (
               <li
                 key={j}
-                className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                  dark
-                    ? "border-oat/25 bg-oat/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-                    : "border-white/70 bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
-                }`}
+                className={`rounded-full px-3 py-1 text-xs font-medium ${dark ? "pill-dark" : "pill"}`}
               >
                 {t}
               </li>
@@ -88,7 +84,7 @@ function ProjectCard({ p, i }) {
 export default function Projects() {
   return (
     <ScrollReveal id="projects" eyebrow="Projects" title="Featured work">
-      <div className="grid gap-4 md:grid-cols-5 md:gap-5">
+      <div className="grid gap-5 md:grid-cols-5 md:gap-6">
         {projects.map((p, i) => (
           <ProjectCard key={i} p={p} i={i} />
         ))}

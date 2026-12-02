@@ -4,7 +4,7 @@ import { ScrollFade, Stage } from "./ScrollReveal";
 export default function Footer({ onReplay }) {
   const email = contactLinks.find((l) => l.label === "Email")?.href;
   const pill =
-    "inline-flex h-11 items-center rounded-full border border-oat/25 bg-oat/10 px-5 text-sm font-medium text-oat shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors";
+    "pill-dark inline-flex h-11 items-center rounded-full px-5 text-sm font-medium text-oat";
 
   return (
     <footer id="contact" className="relative isolate overflow-hidden bg-forest px-5 py-20 text-oat sm:px-8 md:py-28">
@@ -31,7 +31,7 @@ export default function Footer({ onReplay }) {
           {email ? (
             <a
               href={email}
-              className="inline-flex h-12 items-center rounded-full bg-tomato px-8 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-8px_rgba(242,70,46,0.7)] transition active:scale-95"
+              className="btn-tomato press inline-flex h-12 items-center rounded-full px-8 text-base font-semibold text-white"
             >
               Say Hello
             </a>
@@ -55,7 +55,7 @@ export default function Footer({ onReplay }) {
                   href={l.href}
                   target={l.href.startsWith("mailto:") ? undefined : "_blank"}
                   rel="noreferrer"
-                  className={`${pill} hover:bg-oat/20`}
+                  className={pill}
                 >
                   {l.label}
                 </a>

@@ -17,7 +17,7 @@ export default function Hero({ ready }) {
   const press = reduce ? undefined : { scale: 0.96 };
   const hasResume = Boolean(profile.resumeUrl);
   const secondary =
-    "inline-flex h-12 items-center justify-center rounded-full border border-forest/25 bg-white/30 px-7 text-base font-semibold text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md transition-colors hover:bg-forest hover:text-oat";
+    "btn-glass inline-flex h-12 items-center justify-center rounded-full border border-forest/20 bg-white/35 px-7 text-base font-semibold text-forest hover:bg-forest hover:text-oat";
 
   return (
     <section id="top" className="relative flex min-h-[100svh] items-center px-5 pb-16 pt-28 sm:px-8 lg:pt-24">
@@ -79,9 +79,9 @@ export default function Hero({ ready }) {
             <motion.a
               href="#projects"
               whileTap={press}
-              whileHover={reduce ? undefined : { y: -2 }}
+              whileHover={reduce ? undefined : { y: -1 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="inline-flex h-12 items-center justify-center rounded-full bg-tomato px-7 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-8px_rgba(242,70,46,0.75)]"
+              className="btn-tomato inline-flex h-12 items-center justify-center rounded-full px-7 text-base font-semibold text-white"
             >
               View Projects
             </motion.a>
@@ -94,7 +94,7 @@ export default function Hero({ ready }) {
                 type="button"
                 aria-disabled="true"
                 title="Resume coming soon"
-                className={`${secondary} cursor-not-allowed opacity-60 hover:bg-white/30 hover:text-forest`}
+                className={`${secondary} cursor-not-allowed opacity-60 hover:bg-white/35 hover:text-forest`}
               >
                 Download Resume
               </button>

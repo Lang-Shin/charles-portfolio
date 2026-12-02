@@ -11,7 +11,7 @@ export default function Experience() {
           className="absolute bottom-3 left-[9px] top-3 w-px bg-gradient-to-b from-forest/10 via-forest/30 to-forest/10"
         />
         {experience.map((t, i) => (
-          <ScrollFade as="li" key={i} lift stages delay={i * 24} className="relative pb-6 pl-10 last:pb-0 sm:pl-12">
+          <ScrollFade as="li" key={i} lift stages delay={i * 24} className="relative pb-7 pl-10 last:pb-0 sm:pl-12">
             <span
               aria-hidden="true"
               className={`absolute left-0 top-7 h-[19px] w-[19px] rounded-full border-2 ${
@@ -20,7 +20,7 @@ export default function Experience() {
                   : "border-forest/50 bg-oat shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
               }`}
             />
-            <div className="glass rounded-[1.5rem] p-5 sm:p-7">
+            <div className="glass rounded-[1.75rem] p-5 sm:p-7">
               <Stage n={2} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <h3 className="text-lg font-semibold tracking-[-0.015em] text-forest sm:text-xl">{t.title}</h3>
                 <p className="text-sm font-medium text-forest/80">{t.dates}</p>

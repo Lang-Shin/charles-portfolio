@@ -78,7 +78,7 @@ export default function Navbar({ onReplay }) {
                     {isActive && (
                       <motion.span
                         layoutId="nav-active"
-                        className="absolute inset-0 rounded-full bg-forest/10 ring-1 ring-forest/10"
+                        className="absolute inset-0 rounded-full bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_3px_rgba(29,74,53,0.14)] ring-1 ring-white/80"
                         transition={reduce ? { duration: 0 } : spring}
                       />
                     )}
@@ -108,7 +108,7 @@ export default function Navbar({ onReplay }) {
               whileTap={press}
               whileHover={reduce ? undefined : { scale: 1.03 }}
               transition={spring}
-              className="flex h-10 items-center rounded-full bg-tomato px-5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_6px_16px_-6px_rgba(242,70,46,0.7)]"
+              className="btn-tomato flex h-10 items-center rounded-full px-5 text-sm font-semibold text-white"
             >
               Contact
             </motion.a>

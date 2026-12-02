@@ -11,14 +11,14 @@ function CertCard({ c }) {
   const reduce = useReducedMotion();
   return (
     <motion.article
-      whileHover={reduce ? undefined : { y: -4 }}
+      whileHover={reduce ? undefined : { y: -3 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="glass flex w-[16.5rem] shrink-0 flex-col rounded-[1.5rem] p-3 sm:w-[19rem]"
+      className="glass flex w-[16.5rem] shrink-0 flex-col rounded-[1.75rem] p-3 sm:w-[19rem]"
     >
       <Stage n={1} className="aspect-[16/10] overflow-hidden rounded-[1.1rem]">
         <ImagePlaceholder src={c.image?.src} alt={c.image?.alt} label="Certificate image" />
       </Stage>
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-5">
         <Stage as="h3" n={2} className="text-lg font-semibold tracking-tight text-forest">
           {c.title}
         </Stage>
@@ -159,7 +159,7 @@ function CertCarousel({ items, animated }) {
           aria-label="Certifications, scrollable"
           tabIndex={0}
           onFocus={animated ? toManual : undefined}
-          className="carousel carousel-mask no-scrollbar -my-8 overflow-x-auto overscroll-x-contain py-8"
+          className="carousel carousel-mask no-scrollbar -my-12 overflow-x-auto overscroll-x-contain py-12"
         >
           <div
             ref={track}
@@ -216,7 +216,7 @@ export default function Certifications() {
     body = (
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <ScrollFade lift>
-          <p className="glass rounded-[1.5rem] p-6 text-forest/85">Certifications will appear here.</p>
+          <p className="glass rounded-[1.75rem] p-6 text-forest/85">Certifications will appear here.</p>
         </ScrollFade>
       </div>
     );

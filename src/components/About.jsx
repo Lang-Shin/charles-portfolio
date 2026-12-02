@@ -21,7 +21,7 @@ export default function About() {
         {/* One glass card per stack group, each revealed on its own and a little later than the last */}
         <div className="space-y-4">
           {groups.map(([group, items], gi) => (
-            <ScrollFade key={group} lift stages delay={60 + gi * 56} className="glass rounded-[1.5rem] p-5 sm:p-6">
+            <ScrollFade key={group} lift stages delay={60 + gi * 56} className="glass rounded-[1.75rem] p-5 sm:p-7">
               <Stage as="h3" n={2} className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-forest/75">
                 {group}
               </Stage>
@@ -29,9 +29,9 @@ export default function About() {
                 {items.map((t) => (
                   <motion.li
                     key={t}
-                    whileHover={reduce ? undefined : { y: -2 }}
+                    whileHover={reduce ? undefined : { y: -1 }}
                     transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                    className="cursor-default rounded-full border border-white/70 bg-white/45 px-3.5 py-1.5 text-sm font-medium text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(29,74,53,0.1)] transition-colors hover:bg-white/80"
+                    className="pill cursor-default rounded-full px-3.5 py-1.5 text-sm font-medium text-forest"
                   >
                     {t}
                   </motion.li>

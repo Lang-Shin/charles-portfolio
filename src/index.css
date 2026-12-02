@@ -20,8 +20,21 @@ body {
   color: #1d4a35;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: clip;
   letter-spacing: -0.003em;
+}
+
+/* Typography: balanced headings, no orphaned last words in running text. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
 }
 
 /* Page-wide ambient light: Oatmilk canvas, forest pools, a trace of tomato. Static. */
@@ -49,9 +62,21 @@ body::before {
 }
 
 /* ---------- Liquid-glass surfaces ----------
-   Layers, back to front: backdrop blur -> tinted gradient body -> specular sheen (::after)
-   -> gradient edge ring (::before) -> inset top highlight and soft drop shadows.
+   Layers, back to front: backdrop blur (static, never animated) -> tinted gradient body
+   -> specular sheen + low rim light (::after) -> gradient edge ring (::before)
+   -> inset top highlight and layered soft shadows.
+   Only box-shadow and background-color ever transition, and only on hover.
    In @layer components so Tailwind utilities (absolute, rounded-*, ...) can still override. */
+:root {
+  --glass-blur: 22px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 639px) {
+  :root {
+    --glass-blur: 18px; /* a little lighter on phones */
+  }
+}
+
 @layer components {
   .glass,
   .glass-nav,
@@ -63,52 +88,66 @@ body::before {
 
   .glass,
   .glass-nav {
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   }
 
+  /* Oatmilk glass: bright cream where light enters (top-left), a trace of forest toward the far
+     corner so the card reads as a surface against the Oatmilk canvas. */
   .glass {
-    background: linear-gradient(152deg, rgba(255, 253, 248, 0.68) 0%, rgba(247, 241, 228, 0.46) 46%, rgba(238, 229, 212, 0.36) 100%);
+    background:
+      linear-gradient(155deg, rgba(255, 254, 250, 0.76) 0%, rgba(249, 243, 231, 0.52) 44%, rgba(232, 226, 208, 0.42) 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
-      0 1px 2px rgba(29, 74, 53, 0.06),
-      0 14px 30px -14px rgba(29, 74, 53, 0.22),
-      0 36px 60px -36px rgba(29, 74, 53, 0.2);
-    transition: box-shadow 0.4s ease, background-color 0.4s ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+      0 1px 1px rgba(29, 74, 53, 0.05),
+      0 6px 14px -4px rgba(29, 74, 53, 0.1),
+      0 22px 40px -18px rgba(29, 74, 53, 0.24),
+      0 46px 70px -42px rgba(29, 74, 53, 0.2);
+    transition: box-shadow 0.45s var(--ease-out), background-color 0.45s var(--ease-out);
   }
 
   .glass-nav {
-    background: linear-gradient(180deg, rgba(250, 246, 236, 0.78), rgba(238, 229, 212, 0.68));
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    backdrop-filter: blur(26px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
-      0 8px 24px -10px rgba(29, 74, 53, 0.22);
-    transition: box-shadow 0.35s ease, background-color 0.35s ease;
-  }
-  .glass-nav[data-scrolled="true"] {
-    background: linear-gradient(180deg, rgba(250, 246, 236, 0.88), rgba(238, 229, 212, 0.8));
+    --nav-blur: 24px;
+    -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(180%);
+    backdrop-filter: blur(var(--nav-blur)) saturate(180%);
+    background: linear-gradient(180deg, rgba(252, 248, 239, 0.8), rgba(240, 232, 215, 0.68));
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.9),
       inset 0 -1px 0 rgba(29, 74, 53, 0.06),
-      0 14px 34px -10px rgba(29, 74, 53, 0.3);
+      inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 1px 1px rgba(29, 74, 53, 0.06),
+      0 8px 20px -8px rgba(29, 74, 53, 0.2);
+    transition: box-shadow 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
+  }
+  .glass-nav[data-scrolled="true"] {
+    background: linear-gradient(180deg, rgba(252, 248, 239, 0.88), rgba(240, 232, 215, 0.8));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.07),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+      0 1px 1px rgba(29, 74, 53, 0.07),
+      0 16px 34px -12px rgba(29, 74, 53, 0.3);
   }
 
   /* Solid forest surface (the 30% structural colour) with the same edge treatment. */
   .surface-forest {
     color: #eee5d4;
-    border-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.07);
     background: linear-gradient(155deg, #286248 0%, #1d4a35 52%, #17402e 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-      0 14px 30px -14px rgba(29, 74, 53, 0.6),
-      0 36px 60px -34px rgba(29, 74, 53, 0.5);
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 1px 1px rgba(29, 74, 53, 0.2),
+      0 8px 16px -6px rgba(29, 74, 53, 0.4),
+      0 24px 42px -18px rgba(29, 74, 53, 0.5),
+      0 46px 70px -40px rgba(29, 74, 53, 0.4);
+    transition: box-shadow 0.45s var(--ease-out);
   }
 
-  /* Specular sheen: soft light falling from the top-left corner. */
+  /* Specular sheen from the top-left plus a faint rim of light along the bottom edge. */
   .glass::after,
   .glass-nav::after,
   .surface-forest::after {
@@ -118,23 +157,40 @@ body::before {
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(120% 80% at 8% -12%, rgba(255, 255, 255, 0.5), transparent 56%);
+    background:
+      radial-gradient(120% 80% at 8% -12%, rgba(255, 255, 255, 0.52), transparent 56%),
+      linear-gradient(to top, rgba(255, 255, 255, 0.16), transparent 20%);
     opacity: 0.85;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.45s var(--ease-out);
   }
   .surface-forest::after {
-    background: radial-gradient(120% 70% at 8% -12%, rgba(255, 255, 255, 0.16), transparent 58%);
+    background:
+      radial-gradient(120% 70% at 8% -12%, rgba(255, 255, 255, 0.17), transparent 58%),
+      linear-gradient(to top, rgba(255, 255, 255, 0.05), transparent 18%);
   }
   .glass:hover::after {
     opacity: 1;
   }
+  /* Restrained elevation: the shadow deepens a little, nothing else moves here. */
   .glass:hover {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
-      0 1px 2px rgba(29, 74, 53, 0.07),
-      0 20px 38px -14px rgba(29, 74, 53, 0.26),
-      0 44px 70px -36px rgba(29, 74, 53, 0.22);
+      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+      0 1px 1px rgba(29, 74, 53, 0.06),
+      0 8px 18px -4px rgba(29, 74, 53, 0.12),
+      0 26px 46px -18px rgba(29, 74, 53, 0.27),
+      0 52px 76px -42px rgba(29, 74, 53, 0.22);
+  }
+  .surface-forest:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 1px 1px rgba(29, 74, 53, 0.22),
+      0 10px 20px -6px rgba(29, 74, 53, 0.44),
+      0 28px 48px -18px rgba(29, 74, 53, 0.54),
+      0 52px 76px -40px rgba(29, 74, 53, 0.42);
   }
 
   /* Gradient edge ring (bright where light hits, faint where it doesn't). Only where the
@@ -155,14 +211,14 @@ body::before {
       padding: 1px;
       border-radius: inherit;
       pointer-events: none;
-      background: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 34%, rgba(29, 74, 53, 0.16) 72%, rgba(255, 255, 255, 0.6));
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.24) 32%, rgba(29, 74, 53, 0.14) 70%, rgba(255, 255, 255, 0.7));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
       mask-composite: exclude;
     }
     .surface-forest::before {
-      background: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.2));
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.22));
     }
   }
 
@@ -174,6 +230,89 @@ body::before {
     .glass-nav[data-scrolled="true"] {
       background: rgba(241, 234, 220, 0.98);
     }
+  }
+
+  /* ---------- Pills (technology tags, contact links) ----------
+     Small tinted glass chips. They sit on glass already, so they carry no backdrop blur of their own. */
+  .pill {
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.38));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
+      0 1px 2px rgba(29, 74, 53, 0.1),
+      0 6px 12px -6px rgba(29, 74, 53, 0.2);
+    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
+  .pill:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgba(29, 74, 53, 0.05),
+      0 1px 2px rgba(29, 74, 53, 0.12),
+      0 8px 14px -6px rgba(29, 74, 53, 0.26);
+  }
+  .pill-dark {
+    border: 1px solid rgba(238, 229, 212, 0.26);
+    background: linear-gradient(180deg, rgba(238, 229, 212, 0.2), rgba(238, 229, 212, 0.08));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 4px 10px -4px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
+  a.pill-dark:hover {
+    background: linear-gradient(180deg, rgba(238, 229, 212, 0.32), rgba(238, 229, 212, 0.16));
+  }
+
+  /* ---------- Buttons ---------- */
+  /* Tomato primary: the brand red with a soft top light, a thin lit edge and layered shadow. */
+  .btn-tomato {
+    background-color: #f2462e;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 52%, rgba(120, 20, 8, 0.1) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1px 0 rgba(120, 20, 8, 0.2),
+      0 1px 2px rgba(150, 30, 14, 0.4),
+      0 10px 22px -8px rgba(242, 70, 46, 0.7);
+    transition: box-shadow 0.3s var(--ease-out), filter 0.3s var(--ease-out);
+  }
+  .btn-tomato:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0 rgba(120, 20, 8, 0.2),
+      0 1px 2px rgba(150, 30, 14, 0.45),
+      0 14px 28px -8px rgba(242, 70, 46, 0.78);
+    filter: saturate(1.06) brightness(1.03);
+  }
+  .btn-tomato:active {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -1px 0 rgba(120, 20, 8, 0.15),
+      0 1px 1px rgba(150, 30, 14, 0.35),
+      0 4px 10px -4px rgba(242, 70, 46, 0.6);
+  }
+
+  /* Glass secondary button: blur, lit edge, soft shadow. Fill and hover colours stay in Tailwind. */
+  .btn-glass {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -1px 0 rgba(29, 74, 53, 0.06),
+      0 1px 2px rgba(29, 74, 53, 0.08),
+      0 10px 22px -10px rgba(29, 74, 53, 0.28);
+    transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
+
+  /* Press feedback for plain (non-Framer) buttons and links: a short scale on the compositor. */
+  .press {
+    transition: transform 0.22s var(--ease-out), box-shadow 0.3s var(--ease-out), filter 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.97);
   }
 }
 
@@ -245,7 +384,18 @@ body::before {
     animation: none;
   }
   .glass,
-  .glass::after {
+  .glass::after,
+  .glass-nav,
+  .surface-forest,
+  .surface-forest::after,
+  .pill,
+  .pill-dark,
+  .btn-tomato,
+  .btn-glass,
+  .press {
     transition: none;
+  }
+  .press:active {
+    transform: none;
   }
 }
