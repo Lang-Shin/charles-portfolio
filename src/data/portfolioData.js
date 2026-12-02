@@ -4,7 +4,7 @@ import selfie from "../../assets/profile/selfie.jpg";
 export const profile = {
   name: "Charles William S. Bajura",
   monogram: "CB",
-  role: "Software Developer & Engineer",
+  role: "Software Developer </>",
   subtitle: "Software Developer",
   photo: selfie,
   resumeUrl: "", // e.g. "/resume.pdf" (file in /public). Empty = button shows as unavailable.

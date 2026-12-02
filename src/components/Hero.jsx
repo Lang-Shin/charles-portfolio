@@ -16,49 +16,48 @@ export default function Hero({ ready }) {
 
   return (
     <section id="top" className="relative flex min-h-[100svh] items-center px-5 pb-16 pt-28 sm:px-8 lg:pt-24">
-      <ScrollFade className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
-        {/* Portrait: the photograph in a transparent, rounded clip box. Hover zoom is pure CSS (.portrait). */}
-        <motion.div {...item(0)} className="order-1 flex justify-center lg:order-2 lg:justify-end">
-          <div className="portrait aspect-[4/5] w-52 rounded-[1.5rem] sm:w-60 sm:rounded-[1.75rem] lg:w-80">
-            <img
-              src={profile.photo}
-              alt={`Portrait of ${profile.name}`}
-              width="480"
-              height="600"
-              fetchPriority="high"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
-          </div>
+      <ScrollFade className="mx-auto w-full max-w-6xl">
+        {/* Name and role, then a large uppercase headline with a serif italic accent */}
+        <motion.div {...item(0)}>
+          <p className="text-lg font-semibold tracking-[-0.015em] text-forest sm:text-xl">{profile.name}</p>
+          <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-forest/65 sm:text-base">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-tomato" aria-hidden="true" />
+            {profile.role}
+          </p>
         </motion.div>
 
-        {/* Copy */}
-        <div className="order-2 text-center lg:order-1 lg:text-left">
-          {/* Name first and strong; the role is a quieter second line */}
-          <motion.div {...item(1)}>
-            <p className="text-lg font-semibold tracking-[-0.015em] text-forest sm:text-xl">{profile.name}</p>
-            <p className="mt-1.5 flex items-center justify-center gap-2 text-sm font-medium text-forest/65 sm:text-base lg:justify-start">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-tomato" aria-hidden="true" />
-              {profile.role}
-            </p>
-          </motion.div>
+        <motion.h1
+          {...item(1)}
+          className="mt-6 text-balance text-[2.6rem] font-bold uppercase leading-[0.98] tracking-[-0.04em] text-forest sm:text-7xl lg:text-[5.5rem]"
+        >
+          {profile.headline.text}
+          <em className="font-serif font-normal normal-case italic tracking-[-0.02em] text-tomato">
+            <Typewriter text={profile.headline.accent} />
+          </em>
+        </motion.h1>
 
-          <motion.h1
-            {...item(2)}
-            className="mt-7 text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.035em] text-forest sm:text-6xl lg:text-[4.5rem]"
-          >
-            {profile.headline.text}
-            <em className="block font-semibold italic text-tomato">
-              <Typewriter text={profile.headline.accent} />
-            </em>
-          </motion.h1>
-
+        {/* Bio on the left, portrait on the right */}
+        <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
           <motion.p
-            {...item(3)}
-            className="mx-auto mt-7 max-w-[35rem] text-pretty text-base leading-[1.7] text-forest/80 sm:text-[1.0625rem] sm:leading-[1.75] lg:mx-0"
+            {...item(2)}
+            className="font-serif text-pretty text-[1.35rem] leading-[1.55] text-forest sm:text-[1.6rem] lg:text-[1.75rem]"
           >
             {profile.bio}
           </motion.p>
+
+          <motion.div {...item(3)} className="flex justify-start lg:justify-end">
+            <div className="portrait aspect-[4/5] w-full max-w-sm rounded-md lg:max-w-md">
+              <img
+                src={profile.photo}
+                alt={`Portrait of ${profile.name}`}
+                width="480"
+                height="600"
+                fetchPriority="high"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </motion.div>
         </div>
       </ScrollFade>
     </section>
