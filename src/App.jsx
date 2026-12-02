@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import HelloSplash from "./components/HelloSplash";
 import Navbar from "./components/Navbar";
 import Backdrop from "./components/Backdrop";
+import Cursor from "./components/Cursor";
 import ParticleField from "./components/ParticleField";
 import Hero from "./components/Hero";
 import InfiniteTicker from "./components/InfiniteTicker";
@@ -51,6 +52,7 @@ export default function App() {
     <>
       {splash && <HelloSplash key={run} onLeave={handleLeave} onDone={handleDone} />}
       <Backdrop />
+      <Cursor />
       <ParticleField />
       <Navbar onReplay={replay} />
       <main>

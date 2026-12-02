@@ -124,6 +124,7 @@ export default function Navbar({ onReplay }) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="site-menu"
+          data-cursor={open ? "Close" : "Menu"}
           className={`menu-toggle pointer-events-auto group flex items-center gap-3 rounded-full px-3 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
             open ? "text-ink" : "text-ink"
           }`}
