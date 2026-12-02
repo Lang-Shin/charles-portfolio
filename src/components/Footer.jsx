@@ -1,5 +1,5 @@
 import { contactLinks, profile } from "../data/portfolioData";
-import { ScrollFade } from "./ScrollReveal";
+import { ScrollFade, Stage } from "./ScrollReveal";
 
 export default function Footer({ onReplay }) {
   const email = contactLinks.find((l) => l.label === "Email")?.href;
@@ -21,12 +21,13 @@ export default function Footer({ onReplay }) {
         <ScrollFade
           as="h2"
           exit={false}
+          lift={10}
           className="max-w-2xl text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.025em] sm:text-6xl"
         >
           Let&rsquo;s build something together.
         </ScrollFade>
 
-        <ScrollFade delay={40} exit={false}>
+        <ScrollFade delay={40} exit={false} lift={10}>
           {email ? (
             <a
               href={email}
@@ -46,9 +47,9 @@ export default function Footer({ onReplay }) {
           )}
         </ScrollFade>
 
-        <ScrollFade as="ul" delay={80} exit={false} className="flex flex-wrap gap-3">
-          {contactLinks.map((l) => (
-            <li key={l.label}>
+        <ScrollFade as="ul" stages step={36} exit={false} className="flex flex-wrap gap-3">
+          {contactLinks.map((l, i) => (
+            <Stage as="li" n={i + 1} key={l.label}>
               {l.href ? (
                 <a
                   href={l.href}
@@ -63,7 +64,7 @@ export default function Footer({ onReplay }) {
                   {l.label}
                 </span>
               )}
-            </li>
+            </Stage>
           ))}
         </ScrollFade>
 

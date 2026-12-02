@@ -1,8 +1,18 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
 /* ------------------------------------------------------------------ *
- *  <ScrollFade>      opacity (and, for containers, a small lift) for ONE content group, driven by\n *                    its viewport position
+ *  <ScrollFade>      opacity (and, for containers, a small lift) for ONE content group, driven by
+ *                    its viewport position. With `stages` it also coordinates its inner content.
+ *  <Stage n>         one piece of inner content (image, title, text, tags...) inside a staged group
  *  <SectionHeader>   eyebrow and heading as two independent groups
  *  <ScrollReveal>    section shell (ambient light + header)
  *
@@ -16,8 +26,15 @@ import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScrol
  *  3. The rendered opacity is a spring that follows the target (useSpring). All smoothing happens
  *     here and only here; scrollY itself is never smoothed or animated.
  *  4. Containers (`lift`) also get a translateY from 24px to 0 that is tied to the same entry
- *     progress and smoothed by its own spring with the same parameters. Nothing else animates:
- *     no scale, blur or filter. Transforms never move layout, and measurement ignores them.
+ *     progress. The spring smooths that progress, and the translation is derived from it.
+ *  5. Inner content (`stages`): the group measures where each <Stage n> sits inside it and gives
+ *     every stage its own entry progress from that position, started a few px of scroll later
+ *     than the previous stage (n * step). So content materializes top to bottom, in order,
+ *     tied to scrolling and never to a timer. Each stage fades and rises 10px with one shared
+ *     spring, so a carousel full of identical cards needs only a handful of springs.
+ *
+ * Opacity does not compound: the container's ramp is short (it is fully opaque early), stages
+ * start later than the container, and only the container ever fades out. No scale, blur or filter.
  * ------------------------------------------------------------------ */
 
 // ---- tuning -----------------------------------------------------------------
@@ -26,34 +43,48 @@ export const SCROLL_FADE = {
   range: 0.28, // fade zone height as a share of the viewport height (top zone and bottom zone)
   minRange: 96, // px floor for the fade zone
   maxRangeShare: 0.34, // the two fade zones may use at most this share of the space below the navbar each
-  minEndRange: 120, // px of scroll an element near the end of the page keeps to finish fading in
+  minRamp: 60, // px floor for an entry ramp, whether `delay` or the end of the page shortened it
   lift: 24, // px of upward travel for containers (`lift`): starts 24px low, ends at 0
   // Critical damping is 2 * sqrt(stiffness * mass) = 15.49. The starting guess of 25 is
   // overdamped (ratio 1.6): opacity trailed the scroll by ~0.15 to 0.3 and took ~0.5 s to settle
   // after scrolling stopped. 15.5 follows wheel steps without overshoot and settles in ~0.1 s.
   spring: { stiffness: 100, damping: 15.5, mass: 0.6 },
+  // Inner content of a staged group.
+  stages: 4, // Stage numbers 1..4: image, title, text + metadata, tags + actions
+  containerSpan: 0.6, // a staged container's ramp is this share of the fade zone, so it is opaque first
+  inner: {
+    lift: 10, // px of upward travel for inner content
+    step: 14, // px of extra scroll before each following stage starts (stage n starts n * step later)
+    endShare: 0.7, // every stage is fully opaque once its top is this share of the fade zone above the viewport bottom
+  },
 };
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const clamp01 = (v) => clamp(v, 0, 1);
 
+/** Height of the top and bottom fade zones. ~28% of the viewport; capped on short viewports. */
+export function fadeZone(viewportH) {
+  const C = SCROLL_FADE;
+  return clamp(viewportH * C.range, C.minRange, Math.max(C.minRange / 2, (viewportH - C.navInset) * C.maxRangeShare));
+}
+
 /**
  * Target state of a group: `opacity` 0..1 and `enter` 0..1 (progress of the entry ramp only, which
  * drives the lift). All lengths are px. `top` is the group's document offset, `maxScroll` the last
- * reachable scrollY.
+ * reachable scrollY, `enterLen` how far the group's top edge must rise from the viewport bottom
+ * before it is fully in (default: the fade zone).
  */
-export function fadeState({ top, height, delay = 0, exit = true, scrollY, viewportH, maxScroll }) {
+export function fadeState({ top, height, delay = 0, exit = true, scrollY, viewportH, maxScroll, enterLen }) {
   const C = SCROLL_FADE;
-  // Fade zone height: ~28% of the viewport, but short viewports (landscape phones) cap it so a
-  // reading area always remains between the top and bottom zones.
-  const F = clamp(viewportH * C.range, C.minRange, Math.max(C.minRange / 2, (viewportH - C.navInset) * C.maxRangeShare));
+  const F = fadeZone(viewportH);
 
-  // ENTER. Starts when the group's top edge reaches the bottom of the viewport (plus `delay`) and
-  // is complete once that edge has risen F px. A group near the end of the page can't rise that
-  // far, so its ramp ends at the last reachable scroll position and starts early enough to stay
-  // visible as a ramp.
-  const s1 = Math.min(top - viewportH + delay + F, maxScroll);
-  const s0 = Math.min(top - viewportH + delay, s1 - C.minEndRange);
+  // ENTER. Starts when the group's top edge has risen `delay` px above the viewport bottom and is
+  // complete once it has risen `enterLen` px. `delay` only moves the start, so the end stays put
+  // and the group is fully in before it reaches the reading area. A group near the end of the page
+  // can't rise that far: its ramp then ends at the last reachable scroll position.
+  let s1 = top - viewportH + (enterLen ?? F);
+  if (s1 > maxScroll) s1 = maxScroll;
+  const s0 = Math.min(top - viewportH + delay, s1 - C.minRamp);
   const enter = clamp01((scrollY - s0) / Math.max(1, s1 - s0));
 
   // EXIT. Starts when the group's bottom edge is F px below the navbar and finishes at the navbar,
@@ -70,29 +101,77 @@ export function fadeState({ top, height, delay = 0, exit = true, scrollY, viewpo
   return { opacity: enter * keep, enter };
 }
 
+// Entry progress of stage `k` (0-based): its own top edge, started (k + 1) * step later than the
+// group, and finished at the same distance above the viewport bottom for every stage.
+function stageProgress(k, { top, offsets, delay, step, scrollY, viewportH, maxScroll }) {
+  const I = SCROLL_FADE.inner;
+  const len = fadeZone(viewportH) * I.endShare;
+  return fadeState({
+    top: top + (offsets[k] ?? 0),
+    height: 0,
+    delay: delay + (k + 1) * step,
+    exit: false,
+    scrollY,
+    viewportH,
+    maxScroll,
+    enterLen: len,
+  }).enter;
+}
+
+// ---- shared stage values ------------------------------------------------------
+const StageCtx = createContext(null);
+
+// `count` is constant for the life of a component (0 or SCROLL_FADE.stages), so the hook order is stable.
+function useStageValues(count) {
+  const out = [];
+  for (let k = 0; k < count; k++) {
+    const target = useMotionValue(1);
+    const opacity = useSpring(target, SCROLL_FADE.spring);
+    const y = useTransform(opacity, (v) => SCROLL_FADE.inner.lift * (1 - clamp01(v)) * (1 - clamp01(v)));
+    out.push({ target, opacity, y });
+  }
+  return useMemo(() => out, out.flatMap((s) => [s.target])); // stable identity: the motion values never change
+}
+
 // ---- one animated content group ---------------------------------------------
 /**
- * @param delay  extra px of scroll before this group starts fading in. Gives grouped items a
- *               spatial stagger that stays reversible (unlike a timed delay).
- * @param exit   set false for content at the very end of the page (footer). It still fades in but
- *               never fades out, so it stays visible when the page cannot scroll any further.
+ * @param delay   extra px of scroll before this group starts fading in. Gives grouped items a
+ *                spatial stagger that stays reversible (unlike a timed delay).
+ * @param exit    set false for content at the very end of the page (footer). It still fades in but
+ *                never fades out, so it stays visible when the page cannot scroll any further.
+ * @param lift    containers: also translate from below to 0 as the group enters (true = 24px, or a
+ *                number of px). Same entry progress as the opacity, eased out so it lands with no
+ *                speed. The exit is opacity only. Reversible, no scaling.
+ * @param stages  the group contains <Stage n> content that is revealed in order after the group
+ *                itself (see the header). The group's own ramp gets shorter so it is opaque first.
+ * @param step    px of extra scroll between one stage and the next (default `inner.step`)
  *
- * @param lift   containers only: also translate from 24px below to 0 as the group enters. Progress
- *               is the same entry ramp as the opacity, eased out so it lands with no speed. The
- *               exit is opacity only. Reversible, no scaling.
- *
- * Do not nest ScrollFade inside ScrollFade: opacities would multiply.
+ * Do not nest ScrollFade inside ScrollFade: opacities would multiply. Use <Stage> for inner content.
  */
-export function ScrollFade({ as = "div", className = "", children, delay = 0, exit = true, lift = false, style, ...rest }) {
+export function ScrollFade({
+  as = "div",
+  className = "",
+  children,
+  delay = 0,
+  exit = true,
+  lift = false,
+  stages = false,
+  step = SCROLL_FADE.inner.step,
+  style,
+  ...rest
+}) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
-  const geo = useRef({ top: 0, height: 0, maxScroll: 0, ready: false });
+  const geo = useRef({ top: 0, height: 0, maxScroll: 0, offsets: [], ready: false });
   const focused = useRef(false);
   const lastY = useRef(0);
+  const liftPx = lift === true ? SCROLL_FADE.lift : lift || 0;
   const target = useMotionValue(1);
   const opacity = useSpring(target, SCROLL_FADE.spring);
-  const yTarget = useMotionValue(0);
-  const y = useSpring(yTarget, SCROLL_FADE.spring);
+  const enterTarget = useMotionValue(1);
+  const enter = useSpring(enterTarget, SCROLL_FADE.spring);
+  const y = useTransform(enter, (v) => liftPx * (1 - clamp01(v)) * (1 - clamp01(v))); // ease-out: lands with zero speed
+  const stageValues = useStageValues(stages ? SCROLL_FADE.stages : 0);
   const { scrollY } = useScroll();
   const Tag = motion[as];
 
@@ -104,21 +183,36 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
       if (!g.ready) return;
       const vh = window.innerHeight;
       const sy = scrollY.get();
-      const jumped = Math.abs(sy - lastY.current) > vh * 1.25;
+      const hard = snap === true || Math.abs(sy - lastY.current) > vh * 1.25;
       lastY.current = sy;
-      const s = focused.current
+      const hold = focused.current; // keyboard focus inside: everything fully visible and in place
+
+      const s = hold
         ? { opacity: 1, enter: 1 }
-        : fadeState({ top: g.top, height: g.height, delay, exit, scrollY: sy, viewportH: vh, maxScroll: g.maxScroll });
+        : fadeState({
+            top: g.top,
+            height: g.height,
+            delay,
+            exit,
+            scrollY: sy,
+            viewportH: vh,
+            maxScroll: g.maxScroll,
+            enterLen: stages ? fadeZone(vh) * SCROLL_FADE.containerSpan : undefined,
+          });
       target.set(s.opacity);
-      const hard = snap === true || jumped;
-      if (hard) opacity.jump(s.opacity);
-      if (lift) {
-        const ny = SCROLL_FADE.lift * (1 - s.enter) * (1 - s.enter); // ease-out: lands with zero speed
-        yTarget.set(ny);
-        if (hard) y.jump(ny);
+      enterTarget.set(s.enter);
+      if (hard) {
+        opacity.jump(s.opacity);
+        enter.jump(s.enter);
       }
+
+      stageValues.forEach((sv, k) => {
+        const p = hold ? 1 : stageProgress(k, { top: g.top, offsets: g.offsets, delay, step, scrollY: sy, viewportH: vh, maxScroll: g.maxScroll });
+        sv.target.set(p);
+        if (hard) sv.opacity.jump(p);
+      });
     },
-    [scrollY, delay, exit, lift, target, opacity, yTarget, y],
+    [scrollY, delay, exit, stages, step, target, opacity, enterTarget, enter, stageValues],
   );
 
   useMotionValueEvent(scrollY, "change", () => apply(false));
@@ -129,13 +223,23 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
     if (!el) return;
 
     // Layout position via the offsetParent chain: unaffected by any transform.
+    const docTop = (n) => {
+      let t = 0;
+      for (; n; n = n.offsetParent) t += n.offsetTop;
+      return t;
+    };
     const measure = () => {
-      let top = 0;
-      for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
+      const top = docTop(el);
+      // Where the first <Stage n> sits inside the group. Identical cards (a carousel) share it.
+      const offsets = stageValues.map((_, k) => {
+        const s = el.querySelector(`[data-stage="${k + 1}"]`);
+        return s ? docTop(s) - top : 0;
+      });
       geo.current = {
         top,
         height: el.offsetHeight,
         maxScroll: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+        offsets,
         ready: true,
       };
       apply(true);
@@ -157,7 +261,7 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
       window.removeEventListener("load", measure);
       ro?.disconnect();
     };
-  }, [reduce, apply]);
+  }, [reduce, apply, stageValues]);
 
   // Content that has keyboard focus must stay fully visible.
   const onFocus = () => {
@@ -175,11 +279,29 @@ export function ScrollFade({ as = "div", className = "", children, delay = 0, ex
       ref={ref}
       data-scroll-fade=""
       className={className}
-      style={reduce ? style : lift ? { ...style, opacity, y } : { ...style, opacity }}
+      style={reduce ? style : liftPx ? { ...style, opacity, y } : { ...style, opacity }}
       onFocus={onFocus}
       onBlur={onBlur}
       {...rest}
     >
+      {!reduce && stageValues.length ? <StageCtx.Provider value={stageValues}>{children}</StageCtx.Provider> : children}
+    </Tag>
+  );
+}
+
+/**
+ * One piece of inner content of a staged <ScrollFade>: 1 image, 2 title, 3 text and metadata,
+ * 4 tags and actions. It fades in and rises 10px with the group's shared spring for that number.
+ * Outside a staged group, or with reduced motion, it is a plain element.
+ * Put it on a wrapper (list, row, block), not on an element that has its own transform (hover lift).
+ */
+export function Stage({ as = "div", n = 1, className = "", children, style, ...rest }) {
+  const ctx = useContext(StageCtx);
+  const k = clamp(Math.round(n), 1, SCROLL_FADE.stages);
+  const v = ctx?.[k - 1];
+  const Tag = motion[as];
+  return (
+    <Tag data-stage={k} className={className} style={v ? { ...style, opacity: v.opacity, y: v.y } : style} {...rest}>
       {children}
     </Tag>
   );

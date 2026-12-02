@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import ScrollReveal, { ScrollFade } from "./ScrollReveal";
+import ScrollReveal, { ScrollFade, Stage } from "./ScrollReveal";
 import ImagePlaceholder from "./ImagePlaceholder";
 import { projects } from "../data/portfolioData";
 
@@ -13,23 +13,23 @@ function ProjectCard({ p, i }) {
   const dark = isForest(i);
   return (
     // Right-hand card of each row starts a little later, so a row reveals left to right.
-    <ScrollFade lift delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
+    <ScrollFade lift stages delay={i % 2 ? 72 : 0} className={SPANS[i % SPANS.length]}>
       <motion.article
         whileHover={reduce ? undefined : { y: -5 }}
         transition={{ type: "spring", stiffness: 320, damping: 24 }}
         className={`group flex h-full flex-col rounded-[1.75rem] p-3 ${dark ? "surface-forest" : "glass"}`}
       >
-        <div className="aspect-[16/10] overflow-hidden rounded-[1.25rem] md:aspect-auto md:h-56">
+        <Stage n={1} className="aspect-[16/10] overflow-hidden rounded-[1.25rem] md:aspect-auto md:h-56">
           <ImagePlaceholder
             src={p.image?.src}
             alt={p.image?.alt}
             label="Project image"
             className="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
           />
-        </div>
+        </Stage>
 
         <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
+          <Stage n={2} className="flex items-start justify-between gap-3">
             <h3 className="text-xl font-semibold tracking-[-0.015em] sm:text-2xl">{p.title}</h3>
             {p.placeholder && (
               <span
@@ -40,10 +40,12 @@ function ProjectCard({ p, i }) {
                 Placeholder
               </span>
             )}
-          </div>
-          <p className={`mt-2 text-base leading-relaxed ${dark ? "text-oat/85" : "text-forest/85"}`}>{p.description}</p>
+          </Stage>
+          <Stage as="p" n={3} className={`mt-2 text-base leading-relaxed ${dark ? "text-oat/85" : "text-forest/85"}`}>
+            {p.description}
+          </Stage>
 
-          <ul className="mt-4 flex flex-wrap gap-2">
+          <Stage as="ul" n={4} className="mt-4 flex flex-wrap gap-2">
             {p.tags.map((t, j) => (
               <li
                 key={j}
@@ -56,9 +58,9 @@ function ProjectCard({ p, i }) {
                 {t}
               </li>
             ))}
-          </ul>
+          </Stage>
 
-          <div className="mt-auto flex min-h-11 items-center gap-5 pt-5 text-sm font-semibold">
+          <Stage n={4} className="mt-auto flex min-h-11 items-center gap-5 pt-5 text-sm font-semibold">
             {p.links?.length ? (
               p.links.map((l) => (
                 <a
@@ -76,7 +78,7 @@ function ProjectCard({ p, i }) {
                 Project links will appear here.
               </span>
             )}
-          </div>
+          </Stage>
         </div>
       </motion.article>
     </ScrollFade>

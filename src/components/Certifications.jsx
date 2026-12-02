@@ -1,6 +1,6 @@
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Ambient, ScrollFade, SectionHeader } from "./ScrollReveal";
+import { Ambient, ScrollFade, SectionHeader, Stage } from "./ScrollReveal";
 import ImagePlaceholder from "./ImagePlaceholder";
 import { certifications } from "../data/portfolioData";
 
@@ -15,14 +15,20 @@ function CertCard({ c }) {
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className="glass flex w-[16.5rem] shrink-0 flex-col rounded-[1.5rem] p-3 sm:w-[19rem]"
     >
-      <div className="aspect-[16/10] overflow-hidden rounded-[1.1rem]">
+      <Stage n={1} className="aspect-[16/10] overflow-hidden rounded-[1.1rem]">
         <ImagePlaceholder src={c.image?.src} alt={c.image?.alt} label="Certificate image" />
-      </div>
+      </Stage>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-lg font-semibold tracking-tight text-forest">{c.title}</h3>
-        <p className="mt-0.5 text-base text-forest/85">{c.issuer}</p>
-        <p className="mt-3 text-sm text-forest/80">{c.date}</p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+        <Stage as="h3" n={2} className="text-lg font-semibold tracking-tight text-forest">
+          {c.title}
+        </Stage>
+        <Stage as="p" n={3} className="mt-0.5 text-base text-forest/85">
+          {c.issuer}
+        </Stage>
+        <Stage as="p" n={3} className="mt-3 text-sm text-forest/80">
+          {c.date}
+        </Stage>
+        <Stage n={4} className="mt-auto flex items-center justify-between gap-3 pt-4">
           {c.credentialUrl ? (
             <a
               href={c.credentialUrl}
@@ -40,7 +46,7 @@ function CertCard({ c }) {
               Placeholder
             </span>
           )}
-        </div>
+        </Stage>
       </div>
     </motion.article>
   );
@@ -146,7 +152,7 @@ function CertCarousel({ items, animated }) {
 
   return (
     <>
-      <ScrollFade lift>
+      <ScrollFade lift stages>
         <div
           ref={viewport}
           role="region"
@@ -217,7 +223,7 @@ export default function Certifications() {
   } else if (items.length === 1) {
     body = (
       <div className="mx-auto flex max-w-6xl justify-center px-5 sm:px-8">
-        <ScrollFade lift>
+        <ScrollFade lift stages>
           <CertCard c={items[0]} />
         </ScrollFade>
       </div>

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import ScrollReveal, { ScrollFade } from "./ScrollReveal";
+import ScrollReveal, { ScrollFade, Stage } from "./ScrollReveal";
 import { aboutDetails, techStack } from "../data/portfolioData";
 
 export default function About() {
@@ -10,18 +10,22 @@ export default function About() {
     <ScrollReveal id="about" eyebrow="About" title="A bit about me">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         {/* Biography: its own group */}
-        <ScrollFade delay={24} className="max-w-prose space-y-5 text-base leading-[1.75] text-forest/85 sm:text-lg">
+        <ScrollFade stages delay={24} className="max-w-prose space-y-5 text-base leading-[1.75] text-forest/85 sm:text-lg">
           {aboutDetails.map((p, i) => (
-            <p key={i}>{p}</p>
+            <Stage as="p" n={i + 1} key={i}>
+              {p}
+            </Stage>
           ))}
         </ScrollFade>
 
         {/* One glass card per stack group, each revealed on its own and a little later than the last */}
         <div className="space-y-4">
           {groups.map(([group, items], gi) => (
-            <ScrollFade key={group} lift delay={60 + gi * 56} className="glass rounded-[1.5rem] p-5 sm:p-6">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-forest/75">{group}</h3>
-              <ul className="flex flex-wrap gap-2">
+            <ScrollFade key={group} lift stages delay={60 + gi * 56} className="glass rounded-[1.5rem] p-5 sm:p-6">
+              <Stage as="h3" n={2} className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-forest/75">
+                {group}
+              </Stage>
+              <Stage as="ul" n={4} className="flex flex-wrap gap-2">
                 {items.map((t) => (
                   <motion.li
                     key={t}
@@ -32,7 +36,7 @@ export default function About() {
                     {t}
                   </motion.li>
                 ))}
-              </ul>
+              </Stage>
             </ScrollFade>
           ))}
         </div>
