@@ -14,9 +14,6 @@ export default function Hero({ ready }) {
     transition: { ...spring, delay: reduce ? 0 : 0.08 * i },
   });
 
-  const hasResume = Boolean(profile.resumeUrl);
-  const button = "inline-flex h-12 items-center justify-center rounded-full px-7 text-[0.95rem] font-semibold tracking-[-0.01em]";
-
   return (
     <section id="top" className="relative flex min-h-[100svh] items-center px-5 pb-16 pt-28 sm:px-8 lg:pt-24">
       <ScrollFade className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
@@ -62,29 +59,6 @@ export default function Hero({ ready }) {
           >
             {profile.bio}
           </motion.p>
-
-          <motion.div
-            {...item(4)}
-            className="mx-auto mt-9 flex w-full max-w-sm flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:justify-center lg:mx-0 lg:justify-start"
-          >
-            <a href="#projects" className={`btn-forest ${button}`}>
-              View Projects
-            </a>
-            {hasResume ? (
-              <a href={profile.resumeUrl} download className={`btn-glass ${button}`}>
-                Download Resume
-              </a>
-            ) : (
-              <button
-                type="button"
-                aria-disabled="true"
-                title="Resume coming soon"
-                className={`btn-glass cursor-not-allowed opacity-60 ${button}`}
-              >
-                Download Resume
-              </button>
-            )}
-          </motion.div>
         </div>
       </ScrollFade>
     </section>
