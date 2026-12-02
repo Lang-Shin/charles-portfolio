@@ -532,3 +532,81 @@ body::before {
     transition: none;
   }
 }
+
+
+/* ---------- Full-screen menu ---------- */
+.menu-overlay {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition: clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s linear 0.7s;
+}
+.menu-overlay[data-open="true"] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition: clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s;
+}
+.menu-text {
+  transform: translateY(110%);
+  transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.menu-overlay[data-open="true"] .menu-text {
+  transform: translateY(0);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 70ms);
+}
+.menu-foot,
+.menu-num {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.menu-overlay[data-open="true"] .menu-foot,
+.menu-overlay[data-open="true"] .menu-num {
+  opacity: 1;
+  transition: opacity 0.6s ease 0.7s;
+}
+/* Hover: the hovered row slides right, its number and arrow turn on, every other row dims. */
+.menu-item {
+  transition: opacity 0.4s ease;
+}
+.menu-link {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-link:hover,
+.menu-link:focus-visible {
+  transform: translateX(1rem);
+}
+.menu-list:hover .menu-item:not(:hover),
+.menu-list:has(:focus-visible) .menu-item:not(:has(:focus-visible)) {
+  opacity: 0.28;
+}
+.menu-num {
+  color: rgb(238 229 212 / 0.5);
+}
+.menu-link:hover .menu-num,
+.menu-link:focus-visible .menu-num,
+.menu-link[aria-current="true"] .menu-num {
+  color: var(--color-tomato);
+}
+.menu-arrow {
+  opacity: 0;
+  transform: translateX(-0.75em);
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-link:hover .menu-arrow,
+.menu-link:focus-visible .menu-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-overlay,
+  .menu-overlay[data-open="true"],
+  .menu-text,
+  .menu-overlay[data-open="true"] .menu-text,
+  .menu-link,
+  .menu-arrow {
+    transition: none;
+  }
+  .menu-link:hover,
+  .menu-link:focus-visible {
+    transform: none;
+  }
+}

@@ -187,22 +187,6 @@ function CertCarousel({ items, animated }) {
           </div>
         </div>
       </ScrollFade>
-
-      {animated && (
-        <div className="mt-6 flex justify-center px-5">
-          <button
-            type="button"
-            onClick={manual ? toAuto : toManual}
-            aria-pressed={manual}
-            className="glass inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-forest transition active:scale-95"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              {manual ? <path d="M7 4l13 8-13 8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
-            </svg>
-            {manual ? "Resume carousel" : "Pause carousel"}
-          </button>
-        </div>
-      )}
     </>
   );
 }

@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { navLinks, profile } from "../data/portfolioData";
+import { useReducedMotion } from "framer-motion";
+import { contactLinks, navLinks, profile } from "../data/portfolioData";
 
-const SECTION_IDS = navLinks.map((l) => l.href.slice(1));
-
-// Damped, no bounce: stiffness 420 / damping 38 / mass 1 is slightly over critical (2 * sqrt(420) = 41 is critical).
-const SLIDE = { type: "spring", stiffness: 420, damping: 38, mass: 1 };
+// Home and Contact are not in navLinks (the data file lists the content sections only).
+const menuLinks = [{ label: "Home", href: "#top" }, ...navLinks, { label: "Contact", href: "#contact" }];
+const SECTION_IDS = menuLinks.map((l) => l.href.slice(1));
 
 /**
  * The section that holds the line 40% down the viewport. It follows the real scroll position.
@@ -73,211 +72,125 @@ function useActiveSection() {
   return [active, select];
 }
 
-const Arrow = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7 17L17 7M8 7h9v9" />
-  </svg>
-);
-
-const ReplayIcon = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 12a9 9 0 1 0 3-6.7" />
-    <path d="M3 4v5h5" />
-  </svg>
-);
-
-function Brand({ className = "", elevated }) {
-  const mark = profile.monogram.toLowerCase();
-  return (
-    <a
-      href="#top"
-      aria-label={`${profile.name}, back to top`}
-      data-elevated={elevated}
-      className={`flex h-11 items-center rounded-full px-4 text-[1.2rem] font-semibold leading-none tracking-[-0.04em] text-forest ${className}`}
-    >
-      {mark}
-      <span className="text-tomato" aria-hidden="true">.</span>
-    </a>
-  );
-}
-
-function ContactButton({ className = "" }) {
-  return (
-    <a
-      href="#contact"
-      className={`btn-forest group inline-flex items-center gap-1.5 rounded-full text-sm font-semibold tracking-[-0.01em] ${className}`}
-    >
-      Contact
-      <span className="transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px motion-reduce:transition-none motion-reduce:transform-none">
-        <Arrow />
-      </span>
-    </a>
-  );
-}
-
 export default function Navbar({ onReplay }) {
   const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  const [elevated, setElevated] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, select] = useActiveSection();
   const menuBtn = useRef(null);
-  const mobileBox = useRef(null);
+  const email = contactLinks.find((l) => l.label === "Email")?.href;
 
-  useMotionValueEvent(scrollY, "change", (y) => setElevated(y > 24));
-
-  // Close the mobile menu with Escape (focus returns to its button), on an outside press, and when
-  // the layout switches to the desktop navigation.
+  // Lock page scroll while the overlay is open; close with Escape and return focus to the button.
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
     const onKey = (e) => {
       if (e.key === "Escape") {
         setOpen(false);
         menuBtn.current?.focus();
       }
     };
-    const onDown = (e) => {
-      if (mobileBox.current && !mobileBox.current.contains(e.target)) setOpen(false);
-    };
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const onMq = () => mq.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    mq.addEventListener("change", onMq);
     return () => {
+      root.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-      mq.removeEventListener("change", onMq);
     };
   }, [open]);
 
-  const slide = reduce ? { duration: 0 } : SLIDE;
+  // Close first, then scroll, so the page scroll lock is released before the smooth scroll starts.
+  const go = (e, href) => {
+    e.preventDefault();
+    const id = href.slice(1);
+    setOpen(false);
+    select(id);
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }, 120);
+  };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-5 sm:top-4 sm:px-8">
-      <div className="mx-auto max-w-6xl">
-        {/* ---------- Desktop: three independent groups ---------- */}
-        <div className="hidden grid-cols-[1fr_auto_1fr] items-center lg:grid">
-          <div className="pointer-events-auto justify-self-start">
-            <Brand className="nav-glass" elevated={elevated} />
-          </div>
+    <>
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-7">
+        <span
+          aria-hidden={!open}
+          className={`text-sm font-semibold uppercase tracking-[0.08em] text-oat transition-opacity duration-500 ${open ? "opacity-100 delay-300" : "opacity-0"}`}
+        >
+          {profile.name}
+        </span>
+        <button
+          ref={menuBtn}
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="site-menu"
+          className={`menu-toggle pointer-events-auto group flex items-center gap-3 rounded-full px-3 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
+            open ? "text-oat" : "text-forest"
+          }`}
+        >
+          <span className="relative block h-[1.1em] overflow-hidden">
+            <span className={`block transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "-translate-y-full" : ""}`}>Menu</span>
+            <span aria-hidden="true" className={`absolute inset-x-0 top-full block transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "-translate-y-full" : ""}`}>
+              Close
+            </span>
+          </span>
+          <span className="relative block h-3 w-8" aria-hidden="true">
+            <span className={`absolute left-0 h-px bg-current transition-all duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "top-1/2 w-full rotate-45" : "top-0 w-full group-hover:w-2/3"}`} />
+            <span className={`absolute right-0 h-px bg-current transition-all duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "top-1/2 w-full -rotate-45" : "bottom-0 w-2/3 group-hover:w-full"}`} />
+          </span>
+        </button>
+      </div>
 
-          <nav aria-label="Primary" data-elevated={elevated} className="nav-glass pointer-events-auto flex items-center gap-0.5 rounded-full p-1">
-            {navLinks.map((l) => {
-              const id = l.href.slice(1);
-              const isActive = active === id;
-              return (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => select(id)}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`relative flex h-9 items-center rounded-full px-4 text-[0.9rem] font-medium tracking-[-0.01em] transition-[color] duration-300 ${
-                    isActive ? "text-forest" : "text-forest/75 hover:text-forest"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active"
-                      transition={slide}
-                      className="absolute inset-0 rounded-full bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_3px_rgba(29,74,53,0.16)] ring-1 ring-white/70"
-                    />
-                  )}
-                  <span className="relative">{l.label}</span>
-                </a>
-              );
-            })}
+      <div id="site-menu" data-open={open} inert={!open} className="menu-overlay fixed inset-0 z-50 bg-forest text-oat">
+        <div className="flex h-full flex-col px-5 pb-6 pt-24 sm:px-10 sm:pb-8">
+          <nav aria-label="Primary" className="flex flex-1 items-center">
+            <ul className="menu-list flex w-full flex-col">
+              {menuLinks.map((l, i) => {
+                const id = l.href.slice(1);
+                return (
+                  <li key={l.href} className="menu-item">
+                    <a
+                      href={l.href}
+                      onClick={(e) => go(e, l.href)}
+                      aria-current={active === id ? "true" : undefined}
+                      className="menu-link group flex items-baseline gap-4 sm:gap-6"
+                    >
+                      <span className="menu-num w-6 shrink-0 text-xs tracking-[0.12em] sm:w-8">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="block overflow-hidden pb-[0.08em]">
+                        <span className="menu-text block text-[clamp(2.5rem,8.5vw,6.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]" style={{ "--i": i }}>
+                          {l.label}
+                          <span className="menu-arrow ml-4 inline-block text-tomato" aria-hidden="true">&rarr;</span>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
 
-          <div className="pointer-events-auto flex items-center gap-2 justify-self-end">
+          <div className="menu-foot flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs uppercase tracking-[0.14em] text-oat/60">
+            <span>{profile.role}</span>
             <button
               type="button"
-              onClick={onReplay}
-              aria-label="Replay intro"
-              title="Replay intro"
-              data-elevated={elevated}
-              className="nav-glass press flex h-11 w-11 items-center justify-center rounded-full text-forest/80 hover:text-forest"
+              onClick={() => {
+                setOpen(false);
+                onReplay?.();
+              }}
+              className="uppercase tracking-[0.14em] transition-colors hover:text-oat"
             >
-              <ReplayIcon />
+              Replay intro
             </button>
-            <ContactButton className="h-11 px-5" />
-          </div>
-        </div>
-
-        {/* ---------- Mobile and tablet: one compact bar that expands into a menu ---------- */}
-        <div ref={mobileBox} data-elevated={elevated || open} className="nav-glass pointer-events-auto rounded-[1.75rem] lg:hidden">
-          <div className="flex h-14 items-center justify-between pl-1 pr-1.5">
-            <Brand />
-            <div className="flex items-center gap-1.5">
-              <ContactButton className="h-10 px-4" />
-              <button
-                ref={menuBtn}
-                type="button"
-                onClick={() => setOpen((o) => !o)}
-                aria-expanded={open}
-                aria-controls="mobile-menu"
-                aria-label={open ? "Close menu" : "Open menu"}
-                className="press flex h-10 w-10 items-center justify-center rounded-full text-forest hover:bg-forest/10"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Always mounted so closing is a plain CSS transition (see .mobile-menu). Collapsing it with
-              Framer's height-to-auto animation makes Framer call window.scrollTo, which cancels an
-              anchor's smooth scroll. `inert` keeps the closed menu out of the tab order. */}
-          <div id="mobile-menu" data-open={open} inert={!open} className="mobile-menu">
-            <div>
-              <nav aria-label="Primary, mobile" className="max-h-[calc(100svh-6.5rem)] overflow-y-auto border-t border-forest/10 p-1.5">
-                <ul className="flex flex-col gap-0.5">
-                  {navLinks.map((l) => {
-                    const id = l.href.slice(1);
-                    const isActive = active === id;
-                    return (
-                      <li key={l.href}>
-                        <a
-                          href={l.href}
-                          onClick={() => {
-                            select(id);
-                            setOpen(false);
-                          }}
-                          aria-current={isActive ? "true" : undefined}
-                          className="relative flex min-h-12 items-center rounded-2xl px-4 text-base font-medium tracking-[-0.01em] text-forest focus-visible:outline-offset-[-2px]"
-                        >
-                          {isActive && (
-                            <motion.span
-                              layoutId="nav-active-mobile"
-                              transition={slide}
-                              className="absolute inset-0 rounded-2xl bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_3px_rgba(29,74,53,0.14)] ring-1 ring-white/70"
-                            />
-                          )}
-                          <span className="relative">{l.label}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        onReplay?.();
-                      }}
-                      className="flex min-h-12 w-full items-center gap-2.5 rounded-2xl px-4 text-left text-base font-medium tracking-[-0.01em] text-forest/80 hover:text-forest focus-visible:outline-offset-[-2px]"
-                    >
-                      <ReplayIcon />
-                      Replay intro
-                    </button>
-                  </li>
-                </ul>
-              </nav>
-            </div>
+            {email ? (
+              <a href={email} className="transition-colors hover:text-oat">
+                {email.replace(/^mailto:/, "")}
+              </a>
+            ) : (
+              <span>Open to work</span>
+            )}
           </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }
