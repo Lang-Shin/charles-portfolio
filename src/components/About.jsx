@@ -14,7 +14,7 @@ export default function About() {
   const [hovered, setHovered] = useState(-1);
 
   return (
-    <section id="about" style={{ backgroundColor: DARK }} className="relative isolate overflow-hidden px-5 py-20 text-[#fff6f0] sm:px-8 md:py-28">
+    <section id="about" data-dark style={{ backgroundColor: DARK }} className="relative isolate overflow-hidden px-5 py-20 text-[#fff6f0] sm:px-8 md:py-28">
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#fff6f0]/50">// MANIFESTO</p>
 

@@ -7,7 +7,7 @@ export default function Footer({ onReplay }) {
     "pill-dark inline-flex h-11 items-center rounded-full px-5 text-sm font-medium text-oat";
 
   return (
-    <footer id="contact" className="relative isolate overflow-hidden bg-forest px-5 py-20 text-oat sm:px-8 md:py-28">
+    <footer id="contact" data-dark className="relative isolate overflow-hidden bg-forest px-5 py-20 text-oat sm:px-8 md:py-28">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
