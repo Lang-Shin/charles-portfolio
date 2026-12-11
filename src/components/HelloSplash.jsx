@@ -1,28 +1,137 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-// One continuous, thin cursive stroke spelling "hello" (viewBox 0 0 520 220).
-const HELLO_PATH =
-  "M 36 172 C 66 166 108 112 134 52 C 142 30 124 26 118 46 C 106 86 90 140 86 172 " +
-  "C 95 140 112 114 134 114 C 156 114 150 150 152 164 C 154 178 170 176 184 164 " +
-  "C 200 148 222 122 214 113 C 204 102 178 124 176 150 C 174 172 196 180 216 168 C 230 160 238 150 246 140 " +
-  "C 262 112 282 66 292 44 C 298 30 282 28 276 46 C 264 82 254 140 258 164 C 260 178 276 176 292 160 " +
-  "C 310 140 338 72 354 44 C 360 30 344 28 338 46 C 326 82 316 140 320 164 C 322 178 340 176 358 162 " +
-  "C 372 150 386 126 406 118 C 426 110 440 128 432 152 C 426 172 398 178 394 154 C 391 134 410 116 432 116 " +
-  "C 448 116 462 120 480 106";
+/**
+ * Intro: the line System.out.println("Hello World"); types itself over the live site background.
+ *
+ * This overlay has no background of its own. The page's Backdrop and ParticleField sit behind it,
+ * so the constellation never resets: when the intro ends only the text and the binary digits fade,
+ * and the hero headline reveals over the same particles.
+ *
+ * Sequence: font ready -> type (60ms per character) -> hold 1s -> fade out -> hero entrance starts
+ * (onLeave) -> overlay removed (onDone).
+ */
+const TYPE_MS = 60;
+const HOLD_MS = 1000;
+const FADE_MS = 700; // statement and digits fade out
+const HERO_AT_MS = 450; // the hero entrance starts while the last of the fade is finishing
+const DONE_MS = 950; // overlay removed
+const FONT_WAIT_MS = 1500; // never wait longer than this for the web font
 
-const LEAVE_AT_MS = 3100; // draw 0.35-2.05s, dot 1.9s, sweep 2.2-2.9s, short hold
-const LEAVE_AT_REDUCED_MS = 1200;
-const EXIT_FALLBACK_MS = 1400; // guarantees the overlay is removed even if animation callbacks never fire
+const WHITE = "rgba(244,244,245,0.94)";
+const LAVENDER = "#a89ee0";
+const CYAN = "#61d9e9";
 
-const SPRING = { type: "spring", stiffness: 120, damping: 20 };
+// `br`: on narrow screens the line breaks before this token (the full line would not fit).
+const TOKENS = [
+  { t: "System.out.println", color: WHITE },
+  { t: "(", color: LAVENDER },
+  { t: '"Hello World"', color: CYAN, glow: true, br: true },
+  { t: ")", color: LAVENDER },
+  { t: ";", color: LAVENDER },
+];
+const STATEMENT = TOKENS.map((k) => k.t).join("");
+const TOTAL = STATEMENT.length;
+
+function renderTokens(count, caret) {
+  let start = 0;
+  let caretAt = TOKENS.findIndex((k) => {
+    start += k.t.length;
+    return start >= count;
+  });
+  if (caretAt < 0) caretAt = TOKENS.length - 1;
+  let left = count;
+  return TOKENS.map((k, i) => {
+    const part = k.t.slice(0, Math.max(0, left));
+    left -= k.t.length;
+    return (
+      <Fragment key={i}>
+        {k.br && <br className="sm:hidden" />}
+        <span style={{ color: k.color, textShadow: k.glow ? "0 0 22px rgba(97,217,233,0.45)" : undefined }}>{part}</span>
+        {caret && i === caretAt && caret}
+      </Fragment>
+    );
+  });
+}
+
+/** The typed line. Only this component re-renders while typing. The full line is laid out
+    invisibly underneath, so the box never changes size and the text never shifts. */
+function Typed({ start, reduce, onComplete }) {
+  const [n, setN] = useState(reduce ? TOTAL : 0);
+  const cb = useRef(onComplete);
+  useEffect(() => {
+    cb.current = onComplete;
+  });
+
+  useEffect(() => {
+    if (reduce || !start || n >= TOTAL) return;
+    const id = setTimeout(() => setN(n + 1), TYPE_MS);
+    return () => clearTimeout(id);
+  }, [n, start, reduce]);
+
+  useEffect(() => {
+    if (start && n >= TOTAL) cb.current?.();
+  }, [start, n]);
+
+  const caret = reduce ? null : (
+    <span
+      aria-hidden="true"
+      className={`ml-[0.08em] inline-block h-[0.82em] w-[0.09em] translate-y-[0.08em] bg-accent ${n >= TOTAL ? "caret-blink" : ""}`}
+    />
+  );
+
+  return (
+    <p className="relative inline-block text-left font-pixel text-[clamp(1.35rem,6.4vw,1.9rem)] leading-[1.35] tracking-normal sm:text-[clamp(1.6rem,3.5vw,3.5rem)]">
+      <span className="sr-only">{STATEMENT}</span>
+      <span aria-hidden="true" className="invisible block whitespace-nowrap">
+        {renderTokens(TOTAL)}
+      </span>
+      <span aria-hidden="true" className="absolute inset-0 block whitespace-nowrap">
+        {renderTokens(n, caret)}
+      </span>
+    </p>
+  );
+}
+
+// Sparse floating digits. Positions avoid the band where the statement sits.
+const DIGIT_COLORS = ["97,217,233", "169,155,224", "244,244,245"];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function makeDigits(count) {
+  return Array.from({ length: count }, (_, i) => {
+    let x = 0;
+    let y = 0;
+    for (let tries = 0; tries < 12; tries++) {
+      x = rnd(3, 96);
+      y = rnd(4, 94);
+      if (!(x > 8 && x < 92 && y > 36 && y < 64)) break;
+    }
+    const size = rnd(11, 30);
+    const big = size > 22;
+    return {
+      key: i,
+      ch: Math.random() < 0.5 ? "0" : "1",
+      style: {
+        left: `${x}%`,
+        top: `${y}%`,
+        fontSize: `${size.toFixed(1)}px`,
+        color: `rgb(${DIGIT_COLORS[i % 3]})`,
+        "--o": (big ? rnd(0.12, 0.24) : rnd(0.25, 0.5)).toFixed(2), // larger digits are fainter
+        "--dx": `${rnd(-60, 60).toFixed(0)}px`,
+        "--dy": `${rnd(-70, 70).toFixed(0)}px`,
+        "--dur": `${(big ? rnd(11, 16) : rnd(7, 11)).toFixed(1)}s`,
+        "--delay": `${rnd(0, 2.2).toFixed(2)}s`,
+      },
+    };
+  });
+}
 
 export default function HelloSplash({ onLeave, onDone }) {
   const reduce = useReducedMotion();
-  const uid = "hs" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const [leaving, setLeaving] = useState(false);
+  const [fontReady, setFontReady] = useState(false);
+  const [digits] = useState(() => makeDigits(28));
   const leavingRef = useRef(false);
-  const doneRef = useRef(false);
+  const timers = useRef([]);
   const cb = useRef({ onLeave, onDone });
   const skipRef = useRef(null);
 
@@ -30,34 +139,40 @@ export default function HelloSplash({ onLeave, onDone }) {
     cb.current = { onLeave, onDone };
   });
 
+  // All timers live here and are cleared on unmount, so replay and StrictMode never double-fire.
+  const later = useCallback((fn, ms) => {
+    timers.current.push(setTimeout(fn, ms));
+  }, []);
+  useEffect(() => {
+    const list = timers.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
+
   const leave = useCallback(() => {
     if (leavingRef.current) return;
     leavingRef.current = true;
     setLeaving(true);
-    cb.current.onLeave?.();
-  }, []);
+    later(() => cb.current.onLeave?.(), reduce ? 150 : HERO_AT_MS);
+    later(() => cb.current.onDone?.(), reduce ? 400 : DONE_MS);
+  }, [later, reduce]);
 
-  const finish = useCallback(() => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    cb.current.onDone?.();
-  }, []);
-
-  // Single scheduled exit. Cleared on unmount so replay/StrictMode never double-fires.
+  // Wait for the pixel font (bounded), then a short beat of empty space before the first character.
   useEffect(() => {
-    const t = setTimeout(leave, reduce ? LEAVE_AT_REDUCED_MS : LEAVE_AT_MS);
-    return () => clearTimeout(t);
-  }, [leave, reduce]);
+    let live = true;
+    const ready = () => live && later(() => setFontReady(true), reduce ? 0 : 350);
+    Promise.race([
+      document.fonts.load('1em "Tiny5 Duo"'),
+      new Promise((r) => setTimeout(r, FONT_WAIT_MS)),
+    ]).then(ready, ready);
+    return () => {
+      live = false;
+    };
+  }, [later, reduce]);
 
-  useEffect(() => {
-    if (!leaving) return;
-    const t = setTimeout(finish, EXIT_FALLBACK_MS);
-    return () => clearTimeout(t);
-  }, [leaving, finish]);
+  const onTyped = useCallback(() => later(leave, HOLD_MS), [later, leave]);
 
-  // Lock scrolling only while the intro is fully visible.
+  // Lock scrolling while the intro is up.
   useEffect(() => {
-    if (leaving) return;
     const html = document.documentElement;
     const body = document.body;
     const prev = [html.style.overflow, body.style.overflow];
@@ -67,9 +182,9 @@ export default function HelloSplash({ onLeave, onDone }) {
       html.style.overflow = prev[0];
       body.style.overflow = prev[1];
     };
-  }, [leaving]);
+  }, []);
 
-  // Escape skips; focus the Skip button for keyboard users.
+  // Escape skips; the Skip button takes focus for keyboard users.
   useEffect(() => {
     skipRef.current?.focus({ preventScroll: true });
     const onKey = (e) => e.key === "Escape" && leave();
@@ -77,38 +192,30 @@ export default function HelloSplash({ onLeave, onDone }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [leave]);
 
-  const t = (delay, duration, ease = [0.4, 0, 0.2, 1]) =>
-    reduce ? { duration: 0.2 } : { delay, duration, ease };
-
-  const bodyId = `${uid}-body`;
-  const dotId = `${uid}-dot`;
-  const sweepId = `${uid}-sweep`;
-  const maskId = `${uid}-mask`;
+  const fade = { duration: reduce ? 0.2 : FADE_MS / 1000, ease: [0.4, 0, 0.2, 1] };
 
   return (
-    <motion.div
+    <div
       role="dialog"
       aria-modal="true"
       aria-label="Welcome"
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-canvas"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-5"
       style={{ pointerEvents: leaving ? "none" : "auto" }}
-      initial={{ opacity: 1 }}
-      animate={{ opacity: leaving ? 0 : 1 }}
-      transition={{ duration: leaving ? 0.8 : 0, ease: [0.4, 0, 0.2, 1] }}
-      onAnimationComplete={() => leaving && finish()}
     >
-      {/* Ambient light: a soft violet and cyan pool behind the lettering and a faint warm edge. */}
+      {/* Binary digits: decoration only, fades out gradually with the statement */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: reduce ? 0.2 : 1.1, ease: "easeOut" }}
-        style={{
-          background:
-            "radial-gradient(40rem 26rem at 50% 48%, rgba(139,92,246,0.22), transparent 65%), radial-gradient(34rem 24rem at 82% 8%, rgba(34,211,238,0.1), transparent 70%), radial-gradient(30rem 22rem at 10% 95%, rgba(34,211,238,0.05), transparent 70%)",
-        }}
-      />
+        animate={{ opacity: leaving ? 0 : 1 }}
+        transition={leaving ? { ...fade, duration: reduce ? 0.2 : 0.9 } : { duration: reduce ? 0.2 : 1.2 }}
+      >
+        {digits.map((d) => (
+          <span key={d.key} className="bin font-pixel" style={d.style}>
+            {d.ch}
+          </span>
+        ))}
+      </motion.div>
 
       <button
         ref={skipRef}
@@ -120,126 +227,12 @@ export default function HelloSplash({ onLeave, onDone }) {
       </button>
 
       <motion.div
-        animate={leaving && !reduce ? { scale: 1.05, y: -14 } : { scale: 1, y: 0 }}
-        transition={SPRING}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: leaving ? 0 : 1 }}
+        transition={leaving ? fade : { duration: 0.4 }}
       >
-        <svg
-          viewBox="0 0 520 220"
-          className="h-auto w-[300px] overflow-visible sm:w-[420px] md:w-[500px]"
-          fill="none"
-          role="img"
-          aria-label="hello"
-        >
-          <defs>
-            <linearGradient id={bodyId} x1="0" y1="0" x2="520" y2="220" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#67e8f9" stopOpacity="0.95" />
-              <stop offset="0.5" stopColor="#a78bfa" stopOpacity="0.92" />
-              <stop offset="1" stopColor="#f0abfc" stopOpacity="0.95" />
-            </linearGradient>
-            <linearGradient id={sweepId} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#fff" stopOpacity="0.85" />
-              <stop offset="1" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-            <radialGradient id={dotId} cx="0.34" cy="0.3" r="0.8">
-              <stop offset="0" stopColor="#a5f3fc" />
-              <stop offset="0.5" stopColor="#22d3ee" />
-              <stop offset="1" stopColor="#0e7490" />
-            </radialGradient>
-            <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="220">
-              <path d={HELLO_PATH} stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-            </mask>
-          </defs>
-
-          {/* soft contact shadow (wide, low-opacity stroke instead of a blur filter) */}
-          <motion.path
-            d={HELLO_PATH}
-            transform="translate(0 7)"
-            stroke="#8b5cf6"
-            strokeOpacity="0.35"
-            strokeWidth="13"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={t(0.35, 1.7, [0.45, 0.05, 0.25, 1])}
-          />
-          {/* edge reflection: lighter rim around the glass body */}
-          <motion.path
-            d={HELLO_PATH}
-            stroke="#fffaf0"
-            strokeOpacity="0.55"
-            strokeWidth="11"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={t(0.35, 1.7, [0.45, 0.05, 0.25, 1])}
-          />
-          {/* translucent gradient body, the main write-on stroke */}
-          <motion.path
-            d={HELLO_PATH}
-            stroke={`url(#${bodyId})`}
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 1 }}
-            transition={{
-              pathLength: t(0.35, 1.7, [0.45, 0.05, 0.25, 1]),
-              opacity: { duration: 0.25, delay: reduce ? 0 : 0.35 },
-            }}
-          />
-          {/* specular highlight that trails the stroke */}
-          <motion.path
-            d={HELLO_PATH}
-            transform="translate(-1.4 -1.8)"
-            stroke="#ffffff"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.7 }}
-            transition={{
-              pathLength: t(0.7, 1.6, [0.45, 0.05, 0.25, 1]),
-              opacity: { delay: reduce ? 0 : 0.8, duration: 0.8 },
-            }}
-          />
-
-          {/* travelling light reflection, clipped to the lettering */}
-          {!reduce && (
-            <g mask={`url(#${maskId})`}>
-              <motion.rect
-                x={-120}
-                y={0}
-                width={80}
-                height={220}
-                fill={`url(#${sweepId})`}
-                style={{ skewX: -20 }}
-                initial={{ x: -120, opacity: 0 }}
-                animate={{ x: 600, opacity: [0, 1, 1, 0] }}
-                transition={{
-                  x: { delay: 2.2, duration: 0.8, ease: [0.4, 0, 0.2, 1] },
-                  opacity: { delay: 2.2, duration: 0.8, times: [0, 0.15, 0.85, 1] },
-                }}
-              />
-            </g>
-          )}
-
-          {/* glass period */}
-          <motion.g
-            style={{ originX: 0.5, originY: 0.5 }}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={reduce ? { duration: 0.2, delay: 0.3 } : { delay: 1.9, type: "spring", stiffness: 260, damping: 20 }}
-          >
-            <circle cx="468" cy="172" r="12" fill="#22d3ee" fillOpacity="0.3" transform="translate(0 4)" />
-            <circle cx="468" cy="170" r="10.5" fill={`url(#${dotId})`} />
-            <circle cx="468" cy="170" r="10.5" stroke="#fff" strokeOpacity="0.45" strokeWidth="1" />
-            <ellipse cx="462.5" cy="166" rx="3.6" ry="2.2" fill="#fff" fillOpacity="0.75" transform="rotate(-30 462.5 166)" />
-          </motion.g>
-        </svg>
+        <Typed start={fontReady} reduce={reduce} onComplete={onTyped} />
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

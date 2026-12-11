@@ -49,14 +49,19 @@ export default function App() {
     setSplash(true);
   }, []);
 
+  const intro = splash && !heroReady;
+
   return (
     <>
       {splash && <HelloSplash key={run} onLeave={handleLeave} onDone={handleDone} />}
       <Backdrop />
       <Cursor />
       <ParticleField />
-      <Navbar onReplay={replay} />
-      <main>
+      {/* Behind the intro the page is hidden from keyboard and screen readers, and the menu stays out of sight until the hero starts. */}
+      <div inert={intro} className={`transition-opacity duration-700 ${intro ? "opacity-0" : "opacity-100"}`}>
+        <Navbar onReplay={replay} />
+      </div>
+      <main inert={intro}>
         <Hero ready={heroReady} />
         <Profile />
         <Experience />
@@ -65,7 +70,9 @@ export default function App() {
         <InfiniteTicker />
         <Certifications />
       </main>
-      <Footer onReplay={replay} />
+      <div inert={intro}>
+        <Footer onReplay={replay} />
+      </div>
     </>
   );
 }

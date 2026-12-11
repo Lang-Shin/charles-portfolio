@@ -16,6 +16,7 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   --font-serif: var(--font-sans);
   /* Display italic, used only for the hero's closing phrase. */
+  --font-pixel: "Tiny5 Duo", "Tiny5", ui-monospace, monospace;
   --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 html {
@@ -658,5 +659,42 @@ html.cursor-down.cursor-hover .cursor-ring {
 @media (prefers-reduced-motion: reduce) {
   .text-outline-hover {
     transition: none;
+  }
+}
+/* ---------- Intro: binary digits and caret ---------- */
+/* Each digit drifts along its own vector (--dx, --dy) and fades in and out. Transform and opacity only. */
+.bin {
+  position: absolute;
+  line-height: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bin-float var(--dur, 9s) ease-in-out var(--delay, 0s) infinite both;
+}
+@keyframes bin-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  20%,
+  80% {
+    opacity: var(--o, 0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0), var(--dy, 0), 0);
+  }
+}
+.caret-blink {
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bin {
+    animation: none;
+    opacity: var(--o, 0.3);
   }
 }
