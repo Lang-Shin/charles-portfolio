@@ -1,53 +1,96 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ScrollFade } from "./ScrollReveal";
-import Typewriter from "./Typewriter";
-import Portrait from "./Portrait";
 import { profile } from "../data/portfolioData";
 
-const spring = { type: "spring", stiffness: 120, damping: 20 };
+const EASE = [0.22, 1, 0.36, 1];
+
+/**
+ * One headline line behind a mask. The text rises out of its own clip box, so the line appears to be
+ * revealed rather than faded in. `pad` leaves room below the baseline so descenders are not cut.
+ */
+function MaskLine({ i, show, reduce, className = "", pad = "0.1em", children }) {
+  return (
+    <span className="block overflow-hidden" style={{ paddingBottom: pad, marginBottom: `-${pad}` }}>
+      <motion.span
+        className={`block will-change-transform ${className}`}
+        initial={reduce ? false : { y: "110%", opacity: 0 }}
+        animate={show ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+        transition={{ duration: 1.15, ease: EASE, delay: reduce ? 0 : 0.14 * i }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
 export default function Hero({ ready }) {
   const reduce = useReducedMotion();
-
-  const item = (i) => ({
-    initial: reduce ? false : { opacity: 0, y: 20 },
-    animate: ready || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 },
-    transition: { ...spring, delay: reduce ? 0 : 0.08 * i },
+  const show = ready || reduce;
+  // Everything after the headline waits for the last line to begin its reveal.
+  const after = (d) => ({
+    initial: reduce ? false : { opacity: 0, y: 14 },
+    animate: show ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
+    transition: { duration: 0.9, ease: EASE, delay: reduce ? 0 : d },
   });
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] items-center overflow-x-clip px-5 pb-16 pt-28 sm:px-8 lg:pt-24">
-      <ScrollFade className="mx-auto w-full max-w-6xl">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
-          <div>
-            {/* Name and role, then a large uppercase headline with a serif italic accent */}
-            <motion.div {...item(0)}>
-              <p className="text-lg font-semibold tracking-[-0.015em] text-ink sm:text-xl">{profile.name}</p>
-              <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-ink/65 sm:text-base">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(34,211,238,0.8)]" aria-hidden="true" />
-                {profile.role}
-              </p>
-            </motion.div>
-
-            <motion.h1
-              {...item(1)}
-              className="mt-6 text-balance text-[2.6rem] font-bold uppercase leading-[0.98] tracking-[-0.04em] text-ink sm:text-7xl lg:text-[4.25rem] xl:text-[5rem]"
+    <section id="top" className="relative flex min-h-[100svh] flex-col px-5 pb-8 pt-28 sm:px-10 sm:pb-10 lg:px-16">
+      <ScrollFade className="mx-auto flex w-full max-w-[88rem] flex-1 flex-col">
+        <h1 className="my-auto text-[clamp(2.6rem,12.8vw,5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-[clamp(3rem,7.4vw,7rem)]">
+          <span className="sr-only">{profile.statement}</span>
+          <span aria-hidden="true" className="block">
+            <MaskLine i={0} show={show} reduce={reduce}>
+              Turning
+            </MaskLine>
+            <MaskLine i={1} show={show} reduce={reduce}>
+              <span className="block sm:inline">Business</span> <span className="block sm:inline">Challenges</span>
+            </MaskLine>
+            {/* Outlined line, pushed right, trailed by a rule that fills the rest of the row */}
+            <MaskLine i={2} show={show} reduce={reduce} className="flex items-center gap-[0.35em] sm:ml-[9%]">
+              <span className="text-outline">Into</span>
+              <motion.span
+                className="mt-[0.1em] h-px flex-1 origin-left bg-ink/25"
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={show ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 1.4, ease: EASE, delay: reduce ? 0 : 0.7 }}
+              />
+            </MaskLine>
+            <MaskLine
+              i={3}
+              show={show}
+              reduce={reduce}
+              pad="0.24em"
+              className="font-display text-[1.22em] font-normal normal-case italic leading-[1] tracking-[-0.01em] text-accent [text-shadow:0_0_40px_rgba(97,217,233,0.28)] sm:ml-[17%]"
             >
-              {profile.headline.text}
-              <em className="font-semibold normal-case italic tracking-[-0.03em] text-accent [text-shadow:0_0_36px_rgba(34,211,238,0.55)]">
-                <Typewriter text={profile.headline.accent} />
-              </em>
-            </motion.h1>
+              digital solutions.
+            </MaskLine>
+          </span>
+        </h1>
 
-            <motion.p
-              {...item(2)}
-              className="mt-8 max-w-[34rem] text-pretty text-lg leading-[1.7] text-ink/85 lg:mt-10 lg:text-[1.125rem] xl:text-xl"
-            >
-              {profile.bio}
+        <div className="mt-12 sm:mt-16">
+          <motion.div
+            aria-hidden="true"
+            className="h-px w-full origin-left bg-ink/20"
+            initial={reduce ? false : { scaleX: 0 }}
+            animate={show ? { scaleX: 1 } : { scaleX: 0 }}
+            transition={{ duration: 1.3, ease: EASE, delay: reduce ? 0 : 0.75 }}
+          />
+          <div className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <motion.p {...after(0.95)} className="max-w-md text-pretty text-base leading-[1.7] text-muted sm:text-lg">
+              {profile.tagline}
             </motion.p>
+            <motion.a
+              {...after(1.15)}
+              href="#about"
+              aria-label="Scroll to profile"
+              className="group flex shrink-0 items-center gap-3 self-start text-xs font-medium tracking-[0.18em] text-muted transition-colors hover:text-ink sm:self-auto"
+            >
+              Scroll
+              <span aria-hidden="true" className="scroll-cue relative block h-10 w-px overflow-hidden bg-ink/20">
+                <span className="scroll-cue-dot absolute left-0 top-0 block h-3 w-px bg-accent" />
+              </span>
+            </motion.a>
           </div>
-
-          <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} ready={ready} />
         </div>
       </ScrollFade>
     </section>

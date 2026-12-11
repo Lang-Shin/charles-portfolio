@@ -1,0 +1,63 @@
+import { ScrollFade, Stage, Ambient } from "./ScrollReveal";
+import Portrait from "./Portrait";
+import { aboutHeadline, profile, profileFacts } from "../data/portfolioData";
+
+// Staircase offsets for the three headline lines (sm and up).
+const INDENT = ["", "sm:ml-[4%]", "sm:ml-[8%]"];
+
+export default function Profile() {
+  return (
+    <section id="about" className="relative isolate overflow-x-clip px-5 py-24 text-ink sm:px-10 md:py-32 lg:px-16">
+      <Ambient tone="about" />
+      <div className="mx-auto grid max-w-[88rem] items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6">
+        <div>
+          <ScrollFade
+            as="p"
+            className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_1px_rgba(97,217,233,0.6)]" aria-hidden="true" />
+            Profile
+          </ScrollFade>
+
+          <ScrollFade lift={16}>
+            <h2 className="text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">
+              <span className="sr-only">{aboutHeadline.map((l) => `${l.lead} ${l.word}`).join(" ")}</span>
+              <span aria-hidden="true" className="block">
+                {aboutHeadline.map((l, i) => (
+                  <span key={l.word} className={`block ${INDENT[i] ?? ""}`}>
+                    {l.lead} <span className="text-outline text-outline-hover cursor-default">{l.word}</span>
+                  </span>
+                ))}
+              </span>
+            </h2>
+          </ScrollFade>
+
+          <ScrollFade delay={30} stages className="mt-10 max-w-xl sm:mt-14">
+            <Stage n={1} aria-hidden="true" className="mb-8 h-px w-full bg-ink/15" />
+            <Stage as="p" n={2} className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+              {profile.name}
+            </Stage>
+            <Stage as="p" n={2} className="mt-1 text-base font-medium text-accent">
+              {profile.subtitle}
+            </Stage>
+            <Stage n={3} className="mt-6 space-y-4 text-base leading-[1.75] text-muted sm:text-lg">
+              {profile.intro.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </Stage>
+            <Stage as="dl" n={4} className="mt-8 divide-y divide-ink/10 border-y border-ink/10 text-sm">
+              {profileFacts.map((f) => (
+                <div key={f.label} className="grid grid-cols-[6.5rem_1fr] gap-4 py-3">
+                  <dt className="text-muted">{f.label}</dt>
+                  <dd className="text-ink">{f.value}</dd>
+                </div>
+              ))}
+            </Stage>
+          </ScrollFade>
+        </div>
+
+        <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} monogram={profile.monogram} />
+      </div>
+    </section>
+  );
+}

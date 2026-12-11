@@ -198,7 +198,7 @@ export default function Certifications() {
   let body;
   if (items.length === 0) {
     body = (
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-[88rem] px-5 sm:px-10 lg:px-16">
         <ScrollFade lift>
           <p className="glass rounded-[1.75rem] p-6 text-ink/85">Certifications will appear here.</p>
         </ScrollFade>
@@ -217,10 +217,10 @@ export default function Certifications() {
   }
 
   return (
-    <section id="certifications" className="relative isolate py-20 md:py-28">
-      <Ambient tone="certifications" />
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeader eyebrow="Certifications" title="Credentials & achievements" />
+    <section id="credentials" className="relative isolate py-24 md:py-32">
+      <Ambient tone="credentials" />
+      <div className="mx-auto max-w-[88rem] px-5 sm:px-10 lg:px-16">
+        <SectionHeader eyebrow="Credentials" title="Certifications & achievements" />
       </div>
       {body}
     </section>

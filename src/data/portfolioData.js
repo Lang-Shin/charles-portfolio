@@ -11,6 +11,15 @@ export const profile = {
   bio:
     "I am a software developer focused on architecting resilient web applications, business systems, and digital tools that solve real-world problems. I bridge clean engineering with thoughtful user experience, turning complex requirements into fast, reliable, and intuitive software. Driven by continuous iteration, feedback, and modern tooling, I build practical solutions designed to scale and deliver measurable value.",
   headline: { text: "I build things that ", accent: "work." },
+  // Hero statement. The visual line breaks live in Hero.jsx; this is the plain sentence.
+  statement: "Turning business challenges into digital solutions.",
+  tagline:
+    "I build web applications and business systems that simplify everyday operations and turn ideas into practical digital solutions.",
+  // Profile section: a refined introduction. Edit freely.
+  intro: [
+    "I am a full-stack software developer. I build web applications and business systems end to end: the interface, the API and the database.",
+    "I care about software that is practical, dependable and easy to use, and I am exploring emerging technologies and how they can fit into real products.",
+  ],
 };
 
 export const tickerItems = ["SHIP", "LEARN", "IMPROVE", "BUILD", "SOLVE", "AUTOMATE"];
@@ -28,10 +37,11 @@ export const contactLinks = [
 ];
 
 export const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Projects", href: "#projects" },
+  { label: "Profile", href: "#about" },
   { label: "Experience", href: "#experience" },
-  { label: "Certifications", href: "#certifications" },
+  { label: "Skills", href: "#skills" },
+  { label: "Projects", href: "#projects" },
+  { label: "Credentials", href: "#credentials" },
 ];
 
 // Placeholder groups. Replace names and items freely; the UI renders whatever is here.
@@ -125,9 +135,15 @@ export const certifications = [
     credentialUrl: "",
   },
 ];
-// About headline: each line is a lead phrase plus a highlighted word. Edit freely.
+// Profile facts shown beside the introduction.
+export const profileFacts = [
+  { label: "Focus", value: "Full-stack web development" },
+  { label: "Builds", value: "Business systems and digital tools" },
+  { label: "Exploring", value: "Emerging technologies" },
+];
+// Profile headline: each line is a lead phrase plus a highlighted word. Edit freely.
 export const aboutHeadline = [
-  { lead: "I build", word: "front.", bg: "#22d3ee" },
-  { lead: "I build", word: "back.", bg: "#a78bfa" },
-  { lead: "I test", word: "everything.", bg: "#f0abfc" },
+  { lead: "I build", word: "front." },
+  { lead: "I build", word: "back." },
+  { lead: "I test", word: "everything." },
 ];

@@ -19,7 +19,7 @@ export default function ImagePlaceholder({ src, alt = "", label = "Image placeho
       className={`flex h-full w-full flex-col items-center justify-center gap-2 text-ink/80 ${className}`}
       style={{
         background:
-          "linear-gradient(135deg, rgba(34,211,238,0.16), rgba(14,19,36,0.9) 60%, rgba(139,92,246,0.3))",
+          "linear-gradient(135deg, rgba(97,217,233,0.16), rgba(14,19,36,0.9) 60%, rgba(97, 217, 233, 0.09))",
       }}
     >
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

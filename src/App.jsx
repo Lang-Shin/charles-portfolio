@@ -6,7 +6,8 @@ import Cursor from "./components/Cursor";
 import ParticleField from "./components/ParticleField";
 import Hero from "./components/Hero";
 import InfiniteTicker from "./components/InfiniteTicker";
-import About from "./components/About";
+import Profile from "./components/Profile";
+import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Certifications from "./components/Certifications";
@@ -57,10 +58,11 @@ export default function App() {
       <Navbar onReplay={replay} />
       <main>
         <Hero ready={heroReady} />
-        <InfiniteTicker />
-        <About />
-        <Projects />
+        <Profile />
         <Experience />
+        <Skills />
+        <Projects />
+        <InfiniteTicker />
         <Certifications />
       </main>
       <Footer onReplay={replay} />

@@ -29,7 +29,7 @@ export default function InfiniteTicker() {
   const [paused, setPaused] = useState(false);
 
   return (
-    <section aria-label={`Values: ${tickerItems.join(", ")}`} className="relative overflow-hidden border-y border-ink/10 bg-panel/70 py-5 sm:py-7">
+    <section aria-label={`Values: ${tickerItems.join(", ")}`} className="relative overflow-hidden py-5 sm:py-7">
       {reduce ? (
         <ul className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-5">
           {tickerItems.map((w) => (

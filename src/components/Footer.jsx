@@ -7,22 +7,22 @@ export default function Footer({ onReplay }) {
     "pill-dark inline-flex h-11 items-center rounded-full px-5 text-sm font-medium text-ink";
 
   return (
-    <footer id="contact" className="relative isolate overflow-hidden bg-panel/70 px-5 py-20 text-ink sm:px-8 md:py-28">
+    <footer id="contact" className="relative isolate overflow-hidden px-5 py-24 text-ink sm:px-10 md:py-32 lg:px-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(44rem 26rem at 85% 0%, rgba(139,92,246,0.22), transparent 65%), radial-gradient(36rem 24rem at 0% 100%, rgba(34,211,238,0.12), transparent 65%)",
+            "radial-gradient(44rem 26rem at 85% 0%, rgba(97, 217, 233, 0.04), transparent 65%), radial-gradient(36rem 24rem at 0% 100%, rgba(97,217,233,0.04), transparent 65%)",
         }}
       />
-      <div className="mx-auto flex max-w-6xl flex-col items-start gap-8">
+      <div className="mx-auto flex max-w-[88rem] flex-col items-start gap-8">
         {/* Three groups, revealed one after another as the footer comes into view */}
         <ScrollFade
           as="h2"
           exit={false}
           lift={10}
-          className="max-w-2xl text-balance bg-linear-to-r from-ink via-sky-200 to-violet-300 bg-clip-text pb-[0.12em] text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-transparent sm:text-6xl"
+          className="max-w-2xl text-balance pb-[0.12em] text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-ink sm:text-6xl"
         >
           Let&rsquo;s build something together.
         </ScrollFade>
