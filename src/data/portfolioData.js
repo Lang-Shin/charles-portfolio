@@ -143,7 +143,7 @@ export const profileFacts = [
 ];
 // Profile headline: each line is a lead phrase plus a highlighted word. Edit freely.
 export const aboutHeadline = [
-  { lead: "I build", word: "front." },
-  { lead: "I build", word: "back." },
-  { lead: "I test", word: "everything." },
+  { lead: "I build", word: "front.", bg: "#22cce3" },
+  { lead: "I build", word: "back.", bg: "#a78bfa" },
+  { lead: "I test", word: "everything.", bg: "#efa9f4" },
 ];

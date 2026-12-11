@@ -1,9 +1,61 @@
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { useRef } from "react";
 import { ScrollFade, Stage, Ambient } from "./ScrollReveal";
 import Portrait from "./Portrait";
 import { aboutHeadline, profile, profileFacts } from "../data/portfolioData";
 
-// Staircase offsets for the three headline lines (sm and up).
-const INDENT = ["", "sm:ml-[4%]", "sm:ml-[8%]"];
+const TILT = { rotateY: 12, rotateX: 8, x: 6, y: 4, scale: 0.04, depth: 20 };
+const SPRING = { stiffness: 220, damping: 20, mass: 0.6 };
+
+/**
+ * One highlighted manifesto word. The outer span never moves: it owns the pointer events, so the
+ * hit area stays put while the block tilts (no jitter at the edges). The inner span carries the 3D
+ * transform. Each instance has its own motion values, so only the hovered block reacts. Pointer
+ * moves write to motion values directly and cause no React re-render.
+ */
+function HighlightWord({ word, bg }) {
+  const reduce = useReducedMotion();
+  const ref = useRef(null);
+  const px = useSpring(0, SPRING); // pointer, -1..1 across the block
+  const py = useSpring(0, SPRING);
+  const lift = useSpring(0, SPRING); // 0 at rest, 1 while hovered
+
+  const rotateY = useTransform(px, (v) => v * TILT.rotateY);
+  const rotateX = useTransform(py, (v) => v * -TILT.rotateX);
+  const x = useTransform(px, (v) => v * TILT.x);
+  const y = useTransform(py, (v) => v * TILT.y);
+  const scale = useTransform(lift, (v) => 1 + v * TILT.scale);
+  const z = useTransform(lift, (v) => v * TILT.depth);
+  // The shadow slides opposite to the tilt and deepens with the lift.
+  const shadow = useMotionTemplate`${useTransform(px, (v) => v * -14)}px ${useTransform([py, lift], ([p, l]) => 4 + l * 14 + p * -8)}px ${useTransform(lift, (v) => 4 + v * 30)}px ${useTransform(lift, (v) => v * -6)}px rgba(0, 0, 0, ${useTransform(lift, (v) => v * 0.55)})`;
+
+  const set = (e, hovering) => {
+    if (e.pointerType !== "mouse") return;
+    const r = ref.current.getBoundingClientRect();
+    px.set(hovering ? ((e.clientX - r.left) / r.width - 0.5) * 2 : 0);
+    py.set(hovering ? ((e.clientY - r.top) / r.height - 0.5) * 2 : 0);
+    lift.set(hovering ? 1 : 0);
+  };
+  const interactive = !reduce;
+
+  return (
+    <span
+      ref={ref}
+      onPointerEnter={interactive ? (e) => set(e, true) : undefined}
+      onPointerMove={interactive ? (e) => set(e, true) : undefined}
+      onPointerLeave={interactive ? (e) => set(e, false) : undefined}
+      className="relative ml-[0.24em] inline-block align-middle hover:z-10"
+      style={{ perspective: 1000 }}
+    >
+      <motion.span
+        className="block px-[0.14em] py-[0.05em] leading-none text-canvas will-change-transform"
+        style={{ backgroundColor: bg, rotateX, rotateY, x, y, z, scale, boxShadow: shadow }}
+      >
+        {word}
+      </motion.span>
+    </span>
+  );
+}
 
 export default function Profile() {
   return (
@@ -20,12 +72,13 @@ export default function Profile() {
           </ScrollFade>
 
           <ScrollFade lift={16}>
-            <h2 className="text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">
+            <h2 className="text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[1.14] tracking-[-0.035em]">
               <span className="sr-only">{aboutHeadline.map((l) => `${l.lead} ${l.word}`).join(" ")}</span>
               <span aria-hidden="true" className="block">
-                {aboutHeadline.map((l, i) => (
-                  <span key={l.word} className={`block ${INDENT[i] ?? ""}`}>
-                    {l.lead} <span className="text-outline text-outline-hover cursor-default">{l.word}</span>
+                {aboutHeadline.map((l) => (
+                  <span key={l.word} className="block whitespace-nowrap">
+                    {l.lead}
+                    <HighlightWord word={l.word} bg={l.bg} />
                   </span>
                 ))}
               </span>
