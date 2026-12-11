@@ -72,11 +72,11 @@ export default function Profile() {
           </ScrollFade>
 
           <ScrollFade lift={16}>
-            <h2 className="text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[1.14] tracking-[-0.035em]">
+            <h2 className="[--step:clamp(0.75rem,4.2vw,3rem)] text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[1.14] tracking-[-0.035em]">
               <span className="sr-only">{aboutHeadline.map((l) => `${l.lead} ${l.word}`).join(" ")}</span>
               <span aria-hidden="true" className="block">
-                {aboutHeadline.map((l) => (
-                  <span key={l.word} className="block whitespace-nowrap">
+                {aboutHeadline.map((l, i) => (
+                  <span key={l.word} className="block whitespace-nowrap" style={{ marginLeft: `calc(var(--step) * ${i})` }}>
                     {l.lead}
                     <HighlightWord word={l.word} bg={l.bg} />
                   </span>
