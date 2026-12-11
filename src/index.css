@@ -406,37 +406,14 @@ body::before {
 }
 
 /* ---------- Hero portrait ----------
-   A transparent clip box around the photograph and nothing else: no fill, border, padding, shadow
-   or glass. Only the <img> scales, so the box keeps its exact size and nothing around it moves. The
-   transition lives on the default state, so hover-in and hover-out are equally smooth. Unrelated to
-   the scroll animations, which act on ancestors only. */
-.portrait {
-  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.4), 0 30px 80px -24px rgba(34, 211, 238, 0.4), 0 20px 60px -20px rgba(139, 92, 246, 0.45);
-  position: relative;
-  isolation: isolate; /* keeps the rounded clip reliable while the child is transformed */
-  overflow: hidden;
-  background: transparent;
+   The cut-out photo fades out along its bottom edge and along the right edge, where the outstretched
+   arm is cut by the photo's own frame, so it dissolves into the page instead of ending in a hard line. */
+.portrait-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 99%), linear-gradient(to right, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 99%), linear-gradient(to right, #000 78%, transparent 100%);
+  mask-composite: intersect;
 }
-.portrait > img {
-  display: block;
-  transform: scale(1);
-  transform-origin: center;
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-  backface-visibility: hidden;
-}
-@media (hover: hover) and (pointer: fine) {
-  .portrait:hover > img {
-    transform: scale(1.06);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .portrait > img,
-  .portrait:hover > img {
-    transform: none;
-    transition: none;
-  }
-}
-
 
 /* ---------- Full-screen menu ---------- */
 .menu-overlay {

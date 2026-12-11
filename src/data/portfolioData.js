@@ -1,5 +1,5 @@
 // Central place for all personal content. Fill in the [PLACEHOLDER] values later.
-import selfie from "../../assets/profile/selfie.jpg";
+import selfie from "../../assets/profile/selfie2.png";
 
 export const profile = {
   name: "Charles William S. Bajura",
