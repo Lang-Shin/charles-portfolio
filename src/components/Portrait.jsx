@@ -62,7 +62,7 @@ export default function Portrait({ src, alt, monogram = "" }) {
   const enter = (delay, from = { opacity: 0, y: 32, scale: 0.97 }) => ({
     initial: reduce ? false : from,
     animate: show ? { opacity: 1, y: 0, scale: 1 } : from,
-    transition: { duration: 1.2, ease: EASE, delay: reduce ? 0 : delay },
+    transition: { duration: 1.2, ease: EASE, delay: reduce ? 0 : 1 + delay },
   });
   const spin = (duration, from, to) =>
     reduce ? undefined : { rotate: [from, to], transition: { duration, ease: "linear", repeat: Infinity } };
