@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ScrollFade } from "./ScrollReveal";
+import Typewriter from "./Typewriter";
 import { profile } from "../data/portfolioData";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -26,6 +28,8 @@ function MaskLine({ i, show, reduce, className = "", pad = "0.1em", children }) 
 export default function Hero({ ready }) {
   const reduce = useReducedMotion();
   const show = ready || reduce;
+  // The code symbol starts typing only after it has faded in, which is after the headline reveal.
+  const [typing, setTyping] = useState(false);
   // Everything after the headline waits for the last line to begin its reveal.
   const after = (d) => ({
     initial: reduce ? false : { opacity: 0, y: 14 },
@@ -39,9 +43,22 @@ export default function Hero({ ready }) {
         <h1 className="my-auto text-[clamp(2.6rem,12.8vw,5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-ink sm:text-[clamp(3rem,7.4vw,7rem)]">
           <span className="sr-only">{profile.statement}</span>
           <span aria-hidden="true" className="block">
-            <MaskLine i={0} show={show} reduce={reduce}>
-              Turning
-            </MaskLine>
+            <div className="flex items-baseline gap-[0.3em]">
+              <MaskLine i={0} show={show} reduce={reduce}>
+                Turning
+              </MaskLine>
+              {/* Decorative code symbol in the empty space beside the first word. Its box reserves the
+                  full width of "</>" plus the caret, so typing and deleting never move anything. */}
+              <motion.span
+                className="min-w-0 font-['Bitcount_Grid_Double',ui-monospace,monospace] text-[0.8em] font-normal normal-case leading-none tracking-normal text-accent [text-shadow:0_0_22px_rgba(97,217,233,0.35)]"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={show ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 1 }}
+                onAnimationComplete={() => show && setTyping(true)}
+              >
+                <Typewriter text="</>" className="pr-[0.3em]" active={typing} typeMs={180} holdFullMs={2000} deleteMs={100} holdEmptyMs={350} />
+              </motion.span>
+            </div>
             <MaskLine i={1} show={show} reduce={reduce}>
               <span className="block sm:inline">Business</span> <span className="block sm:inline">Challenges</span>
             </MaskLine>

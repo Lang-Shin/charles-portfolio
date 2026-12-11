@@ -1,33 +1,38 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-const TYPE_MS = 115;
-const DELETE_MS = 60;
-const HOLD_FULL_MS = 2000;
-const HOLD_EMPTY_MS = 550;
+const TIMING = { typeMs: 115, deleteMs: 60, holdFullMs: 2000, holdEmptyMs: 550 };
 
 // Types `text`, holds, deletes, repeats. The full word is rendered invisibly so
 // the surrounding headline never reflows. The caret stays solid while moving
 // and blinks only while idle.
-export default function Typewriter({ text, className = "" }) {
+export default function Typewriter({ text, className = "", active = true, ...timing }) {
+  const { typeMs, deleteMs, holdFullMs, holdEmptyMs } = { ...TIMING, ...timing };
   const reduce = useReducedMotion();
   const [n, setN] = useState(reduce ? text.length : 0);
   const [deleting, setDeleting] = useState(false);
   const idle = !reduce && ((!deleting && n === text.length) || (deleting && n === 0));
 
   useEffect(() => {
-    if (reduce) return;
-    let delay = deleting ? DELETE_MS : TYPE_MS;
-    if (!deleting && n === text.length) delay = HOLD_FULL_MS;
-    if (deleting && n === 0) delay = HOLD_EMPTY_MS;
+    if (reduce || !active) return;
+    let delay = deleting ? deleteMs : typeMs;
+    if (!deleting && n === text.length) delay = holdFullMs;
+    if (deleting && n === 0) delay = holdEmptyMs;
 
     const id = setTimeout(() => {
-      if (!deleting && n === text.length) setDeleting(true);
-      else if (deleting && n === 0) setDeleting(false);
+      if (!deleting && n === text.length) {
+        // The hold has elapsed: remove the first character now, so the hold is the exact time shown.
+        setDeleting(true);
+        setN(n - 1);
+      }
+      else if (deleting && n === 0) {
+        setDeleting(false);
+        setN(1);
+      }
       else setN((v) => v + (deleting ? -1 : 1));
     }, delay);
     return () => clearTimeout(id);
-  }, [n, deleting, text, reduce]);
+  }, [n, deleting, text, reduce, active, typeMs, deleteMs, holdFullMs, holdEmptyMs]);
 
   return (
     <span className={`relative inline-block text-left ${className}`}>
