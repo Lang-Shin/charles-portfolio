@@ -43,9 +43,9 @@ const GLYPH = {
   spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",
 };
 const LABELS = [
-  { text: "Full-stack Development", glyph: "code", pos: "right-0 top-[22%]", float: "float-a" },
-  { text: "Business Automation", glyph: "bolt", pos: "right-[-1%] top-[39%]", float: "float-b" },
-  { text: "Exploring AI & ML", glyph: "spark", pos: "left-[27%] top-[5%]", float: "float-c" },
+  { text: "Full-stack Development", glyph: "code", pos: "right-0 top-[19%] lg:left-[57%] lg:right-auto", float: "float-a" },
+  { text: "Business Automation", glyph: "bolt", pos: "right-[-1%] top-[33%] lg:left-[63%] lg:right-auto", float: "float-b" },
+  { text: "Exploring AI & ML", glyph: "spark", pos: "left-[27%] top-[4%]", float: "float-c" },
 ];
 
 const clamp1 = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
@@ -129,7 +129,7 @@ export default function Portrait({ src, alt, monogram = "" }) {
       onPointerEnter={track}
       onPointerMove={track}
       onPointerLeave={rest}
-      className="group relative mx-auto aspect-square w-full max-w-[34rem] select-none lg:max-w-none"
+      className="group relative mx-auto aspect-[100/92] w-full max-w-[34rem] select-none lg:max-w-none"
     >
       {/* Outlined monogram, deepest layer */}
       {monogram && (
@@ -139,8 +139,8 @@ export default function Portrait({ src, alt, monogram = "" }) {
           style={s({ opacity: monoOpacity, y: monoParallax })}
         >
           <motion.div className="absolute inset-0" style={{ x: monoX, y: monoY }}>
-            <div className="absolute -right-[2%] top-0">
-              <span className="text-outline-soft block text-[clamp(6rem,14vw,11rem)] font-extrabold leading-none tracking-[-0.06em]">
+            <div className="absolute left-[14%] top-[3%]">
+              <span className="text-outline-soft block text-[clamp(7rem,17vw,14rem)] font-extrabold leading-none tracking-[-0.06em]">
                 {monogram}
               </span>
             </div>
@@ -148,7 +148,7 @@ export default function Portrait({ src, alt, monogram = "" }) {
         </motion.div>
       )}
 
-      {/* Light: one cool pool behind the head, one low on the floor */}
+      {/* Light: one cool pool behind the head */}
       <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={s({ opacity: lightOpacity })}>
         <motion.div className="absolute inset-0" style={{ x: lightX, y: lightY }}>
           <div className="absolute inset-0 opacity-90 transition-opacity duration-700 group-hover:opacity-100 motion-reduce:transition-none">
@@ -157,7 +157,7 @@ export default function Portrait({ src, alt, monogram = "" }) {
               animate={reduce ? undefined : { opacity: [0.75, 1], scale: [1, 1.05], transition: { duration: 9, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" } }}
               style={{
                 background:
-                  "radial-gradient(38% 38% at 40% 40%, rgba(97,217,233,0.17), transparent 72%), radial-gradient(60% 18% at 42% 94%, rgba(244,244,245,0.07), transparent 75%)",
+                  "radial-gradient(38% 40% at 39% 44%, rgba(97,217,233,0.17), transparent 72%)",
               }}
             />
           </div>
@@ -184,38 +184,39 @@ export default function Portrait({ src, alt, monogram = "" }) {
         </motion.div>
       </motion.div>
 
-      {/* Portrait: the foreground layer. Cropped to the subject, softened along the bottom and the
-          cut edge of the arm. */}
+      {/* Portrait: the foreground layer. The box is the whole image at its native 987:795 ratio, the full
+          stage width, bottom-aligned; nothing overhangs it, so no box edge crops the silhouette. The soft shadow is drop-shadow(), which follows the photo's own silhouette. */}
       <motion.div
         className="absolute inset-x-0 bottom-0 z-10 will-change-transform"
         style={s({ ...persp, opacity: photoOpacity, y: photoLift, scale: photoScaleIn, rotateY: photoTurn, filter: photoFilter })}
       >
-        {/* Soft directional shadow: the subject casts a dark pool toward the name (to the left and a little
-            down), so the letters running behind the portrait read as sitting further back. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-[22%] bottom-[2%] top-[6%] w-[70%]"
-          style={{ background: "radial-gradient(60% 62% at 62% 52%, rgba(3,4,7,0.78), rgba(3,4,7,0.42) 45%, transparent 75%)" }}
-        />
         <motion.div
-          style={{ ...persp, x: photoX, y: photoY, z: photoZ, rotateX, rotateY, scale: photoScale, transformOrigin: "50% 50%" }}
+          style={{
+            ...persp,
+            x: photoX,
+            y: photoY,
+            z: photoZ,
+            rotateX,
+            rotateY,
+            scale: photoScale,
+            transformOrigin: "50% 50%",
+            filter: "drop-shadow(-26px 10px 26px rgba(2,3,6,0.7))",
+          }}
         >
-          <div className="portrait-mask relative" style={{ aspectRatio: "1080 / 811" }}>
+          <div className="portrait-mask relative" style={{ aspectRatio: "987 / 795" }}>
             <img
               src={src}
               alt={alt}
-              width="1280"
-              height="961"
+              width="987"
+              height="795"
               loading="lazy"
               decoding="async"
               draggable="false"
-              className="absolute max-w-none"
-              style={{ width: "118.52%", height: "118.5%", left: "-18.52%", top: "-18.5%" }}
+              className="block h-full w-full"
             />
           </div>
         </motion.div>
       </motion.div>
-
       {/* Floating glass labels, in front of the photo and clear of the face */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-20"
@@ -235,6 +236,7 @@ export default function Portrait({ src, alt, monogram = "" }) {
             </span>
           ))}
         </motion.div>
-      </motion.div>    </div>
+      </motion.div>
+    </div>
   );
 }

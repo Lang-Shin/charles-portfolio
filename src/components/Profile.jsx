@@ -79,14 +79,14 @@ export default function Profile() {
             </ScrollFade>
 
             <ScrollFade lift={16}>
-              <h2 className="text-[clamp(3.5rem,22vw,5.75rem)] font-extrabold leading-[0.88] tracking-[-0.045em] sm:text-[clamp(5rem,17vw,9rem)] lg:text-[clamp(7rem,13.6vw,13rem)]">
+              <h2 className="text-[clamp(3.5rem,22vw,5.75rem)] font-extrabold leading-[0.88] tracking-[-0.045em] sm:text-[clamp(5rem,17vw,9rem)] lg:text-[clamp(7rem,14.6vw,13.5rem)]">
                 <span className="sr-only">{profile.name}</span>
                 {/* w-max: the gradient spans the full width of the text, even where it runs past the column
                     and under the portrait. It stays white for the first part and darkens toward the portrait. */}
                 <span
                   aria-hidden="true"
                   className="block w-max bg-clip-text text-transparent"
-                  style={{ backgroundImage: "linear-gradient(90deg, #f4f4f5 0%, #f4f4f5 58%, rgba(244,244,245,0.2) 100%)" }}
+                  style={{ backgroundImage: "linear-gradient(90deg, #f4f4f5 0%, #f4f4f5 80%, rgba(244,244,245,0.55) 100%)" }}
                 >
                   {NAME_LINES.map((line) => (
                     <span key={line} className="block">
@@ -100,7 +100,7 @@ export default function Profile() {
           </div>
 
           {/* Scroll-linked reveal lives inside Portrait (it has its own scroll progress), so no ScrollFade here. */}
-          <div className="-mt-6 lg:-ml-[27%] lg:mt-0">
+          <div className="-mt-6 lg:-ml-[16%] lg:mt-0">
             <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} monogram={profile.monogram} />
           </div>
         </div>

@@ -381,10 +381,16 @@ body::before {
    The cut-out photo fades out along its bottom edge and along the right edge, where the outstretched
    arm is cut by the photo's own frame, so it dissolves into the page instead of ending in a hard line. */
 .portrait-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 96%), linear-gradient(to right, #000 78%, transparent 100%);
+  /* bottom fade (the jacket is cut by the photo's frame) and right fade (so is the arm). The subject's left
+     side is already cut out of the background, so it gets no mask. No repeat: the masks cover the box once. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 97%), linear-gradient(to right, #000 81%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 70%, transparent 96%), linear-gradient(to right, #000 78%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-image: linear-gradient(to bottom, #000 75%, transparent 97%), linear-gradient(to right, #000 81%, transparent 100%);
   mask-composite: intersect;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
 }
 
 /* ---------- Full-screen menu ---------- */
