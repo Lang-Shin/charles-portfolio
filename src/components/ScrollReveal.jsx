@@ -311,10 +311,8 @@ export function Stage({ as = "div", n = 1, className = "", children, style, ...r
 // One restrained light per section; the lighting reads as depth, not colour.
 const TONES = {
   about: "radial-gradient(46rem 30rem at 100% 8%, rgba(97,217,233,0.04), transparent 62%)",
-  skills: "radial-gradient(40rem 26rem at 0% 40%, rgba(244,244,245,0.025), transparent 65%)",
   projects: "radial-gradient(44rem 30rem at 0% 12%, rgba(97,217,233,0.035), transparent 62%)",
   experience: "radial-gradient(46rem 32rem at 0% 55%, rgba(244,244,245,0.025), transparent 62%)",
-  credentials: "radial-gradient(60rem 30rem at 50% 40%, rgba(97,217,233,0.03), transparent 64%)",
 };
 // Static ambient light that gives the glass surfaces something to refract. No animation.
 export function Ambient({ tone }) {

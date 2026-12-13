@@ -65,17 +65,8 @@ export const contactLinks = [
 export const navLinks = [
   { label: "Profile", href: "#about" },
   { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
-  { label: "Credentials", href: "#credentials" },
 ];
-
-// Placeholder groups. Replace names and items freely; the UI renders whatever is here.
-export const techStack = {
-  Languages: ["Language one", "Language two", "Language three"],
-  Frameworks: ["Framework one", "Framework two", "Framework three"],
-  Tools: ["Tool one", "Tool two", "Tool three"],
-};
 
 // Each project: image.src (path or import) + image.alt, links = [{ label, href }].
 // `placeholder: true` shows the "Placeholder" badge; remove it once content is real.
@@ -134,33 +125,6 @@ export const experience = [
   },
 ];
 
-// `credentialUrl` is optional; leave empty to hide the link.
-export const certifications = [
-  {
-    placeholder: true,
-    title: "Certification title",
-    issuer: "Issuing organization",
-    date: "Issue date",
-    image: { src: "", alt: "" },
-    credentialUrl: "",
-  },
-  {
-    placeholder: true,
-    title: "Certification title",
-    issuer: "Issuing organization",
-    date: "Issue date",
-    image: { src: "", alt: "" },
-    credentialUrl: "",
-  },
-  {
-    placeholder: true,
-    title: "Certification title",
-    issuer: "Issuing organization",
-    date: "Issue date",
-    image: { src: "", alt: "" },
-    credentialUrl: "",
-  },
-];
 // Profile facts shown beside the introduction.
 export const profileFacts = [
   { label: "Focus", value: "Full-stack web development" },

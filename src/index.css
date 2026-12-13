@@ -348,38 +348,6 @@ body::before {
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-/* ---------- Certification carousel ---------- */
-@keyframes carousel-scroll {
-  to {
-    transform: translate3d(calc(var(--carousel-distance, 0px) * -1), 0, 0);
-  }
-}
-.carousel-track {
-  animation: carousel-scroll var(--carousel-duration, 60s) linear infinite;
-  animation-delay: var(--carousel-delay, 0s);
-  will-change: transform;
-}
-.carousel-track[data-running="false"] {
-  animation-play-state: paused;
-}
-/* Manual mode: no animation; the viewport scrolls natively (touch, wheel, keyboard). */
-.carousel-track[data-mode="manual"] {
-  animation: none;
-  transform: none;
-  will-change: auto;
-}
-.carousel:focus-within .carousel-track {
-  animation-play-state: paused;
-}
-@media (hover: hover) {
-  .carousel:hover .carousel-track {
-    animation-play-state: paused;
-  }
-}
-.carousel-mask {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-}
 .no-scrollbar {
   scrollbar-width: none;
 }
