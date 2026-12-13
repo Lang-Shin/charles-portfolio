@@ -63,11 +63,11 @@ export default function App() {
       </div>
       <main inert={intro}>
         <Hero ready={heroReady} />
+        <InfiniteTicker />
         <Profile />
         <Experience />
         <Skills />
         <Projects />
-        <InfiniteTicker />
         <Certifications />
       </main>
       <div inert={intro}>

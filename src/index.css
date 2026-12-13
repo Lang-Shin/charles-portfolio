@@ -337,7 +337,7 @@ body::before {
   }
 }
 .marquee-track {
-  animation: marquee 48s linear infinite;
+  animation: marquee 60s linear infinite;
   will-change: transform;
 }
 .marquee-track[data-paused="true"] {
@@ -777,5 +777,36 @@ html.cursor-down.cursor-hover .cursor-ring {
   .bin {
     animation: none;
     opacity: var(--o, 0.3);
+  }
+}
+/* ---------- Technology logos ----------
+   Grey and dimmed at rest; full colour, full opacity and a small scale on hover (devices that hover).
+   The marquee keeps moving underneath, so only the hovered logo reacts. */
+.logo {
+  filter: grayscale(1);
+  opacity: 0.55;
+  transform: translateZ(0) scale(1);
+  transition:
+    filter 0.4s ease,
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+/* A near-black logo is flipped to light so it shows on the dark page, at rest and on hover. */
+.logo-invert {
+  filter: grayscale(1) invert(1);
+}
+@media (hover: hover) {
+  .logo:hover {
+    filter: grayscale(0);
+    opacity: 1;
+    transform: translateZ(0) scale(1.08);
+  }
+  .logo-invert:hover {
+    filter: grayscale(0) invert(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo {
+    transition: none;
   }
 }

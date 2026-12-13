@@ -1,68 +1,83 @@
 import { useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { tickerItems } from "../data/portfolioData";
+import { techLogos } from "../data/portfolioData";
 
-// One list repeated so a single group is always wider than a 1920px viewport.
+/**
+ * Technology logo marquee, between the hero and the profile. Logos only: no names, no labels.
+ *
+ * Loop: two identical groups side by side, moved left by exactly -50% (`.marquee-track`, a CSS
+ * transform animation on the compositor). Every logo carries its own trailing space, so a group is
+ * an exact multiple of its items and the seam is invisible. Each group repeats the sequence 3 times
+ * so one group is wider than a 2560px screen. Only the first sequence is exposed to assistive
+ * technology; every repeat is aria-hidden and has empty alt text.
+ *
+ * It does not pause on hover. Keyboard users can focus the strip and press Space or Enter to pause
+ * or resume (WCAG 2.2.2), so no Pause/Play button is needed. With prefers-reduced-motion nothing
+ * moves: one sequence in a strip that scrolls by hand (it is focusable, so arrow keys work).
+ */
 const REPEAT = 3;
 
-function Group({ hidden = false }) {
+function Logo({ logo, decorative }) {
+  return (
+    <li className="shrink-0 pr-10 sm:pr-14" aria-hidden={decorative || undefined}>
+      <img
+        src={logo.src}
+        alt={decorative ? "" : logo.name}
+        width={logo.width}
+        height={logo.height}
+        decoding="async"
+        draggable="false"
+        className={`logo block h-9 w-auto max-w-none select-none sm:h-14 ${logo.invert ? "logo-invert" : ""}`}
+      />
+    </li>
+  );
+}
+
+function Group({ repeat, hidden = false }) {
   return (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-      {Array.from({ length: REPEAT }).flatMap((_, r) =>
-        tickerItems.map((w) => (
-          <li key={`${r}-${w}`} className="flex items-center">
-            <span className="px-7 text-2xl font-semibold uppercase tracking-[0.12em] text-ink sm:px-10 sm:text-4xl">
-              {w}
-            </span>
-            <span className="text-lg leading-none text-accent [text-shadow:0_0_12px_rgba(34,211,238,0.8)] sm:text-2xl" aria-hidden="true">&#10022;</span>
-          </li>
-        ))
+      {Array.from({ length: repeat }).flatMap((_, r) =>
+        techLogos.map((logo) => <Logo key={`${r}-${logo.name}`} logo={logo} decorative={hidden || r > 0} />),
       )}
     </ul>
   );
 }
 
-// Two identical groups moved by -50% loop without a seam. Pure CSS animation, so
-// it runs on the compositor and can be paused without re-rendering.
 export default function InfiniteTicker() {
   const reduce = useReducedMotion();
   const [paused, setPaused] = useState(false);
 
+  const onKeyDown = (e) => {
+    if (reduce) return;
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setPaused((p) => !p);
+    }
+  };
+
   return (
-    <section aria-label={`Values: ${tickerItems.join(", ")}`} className="relative overflow-hidden py-5 sm:py-7">
+    <section
+      aria-label={reduce ? undefined : "Technologies I work with. Press Space to pause or resume the animation."}
+      tabIndex={reduce ? undefined : 0}
+      onKeyDown={onKeyDown}
+      className="relative overflow-hidden border-y border-ink/[0.08] bg-ink/[0.025] py-6 outline-offset-[-3px] sm:py-9"
+    >
       {reduce ? (
-        <ul className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-5">
-          {tickerItems.map((w) => (
-            <li key={w} className="flex items-center">
-              <span className="px-4 text-xl font-semibold uppercase tracking-[0.12em] text-ink">{w}</span>
-              <span className="text-lg text-accent" aria-hidden="true">&#10022;</span>
-            </li>
-          ))}
-        </ul>
+        <div
+          className="marquee-mask no-scrollbar overflow-x-auto px-5 sm:px-10"
+          role="region"
+          aria-label="Technologies I work with"
+          tabIndex={0}
+        >
+          <Group repeat={1} />
+        </div>
       ) : (
-        <>
-          <div
-            className="marquee-mask"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
-            <div className="marquee-track flex w-max" data-paused={paused}>
-              <Group />
-              <Group hidden />
-            </div>
+        <div className="marquee-mask">
+          <div className="marquee-track flex w-max" data-paused={paused}>
+            <Group repeat={REPEAT} />
+            <Group repeat={REPEAT} hidden />
           </div>
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-pressed={paused}
-            aria-label={paused ? "Play ticker animation" : "Pause ticker animation"}
-            className="absolute bottom-1.5 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-ink/25 bg-ink/10 text-ink transition hover:bg-ink/20 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              {paused ? <path d="M7 4l13 8-13 8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
-            </svg>
-          </button>
-        </>
+        </div>
       )}
     </section>
   );

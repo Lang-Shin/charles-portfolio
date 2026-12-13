@@ -1,5 +1,16 @@
 // Central place for all personal content. Fill in the [PLACEHOLDER] values later.
 import selfie from "../../assets/profile/selfie2.png";
+import javascriptLogo from "../../assets/languages/js.png";
+import typescriptLogo from "../../assets/languages/ts.png";
+import pythonLogo from "../../assets/languages/python.webp";
+import javaLogo from "../../assets/languages/java.png";
+import reactLogo from "../../assets/tools/react.png";
+import laravelLogo from "../../assets/frameworks/laravel.png";
+import fastapiLogo from "../../assets/frameworks/fastapi.webp";
+import supabaseLogo from "../../assets/tools/supabase.webp";
+import cloudflareLogo from "../../assets/tools/cloudflare.png";
+import vscodeLogo from "../../assets/tools/vscode.png";
+import opencodeLogo from "../../assets/tools/opencode.png";
 
 export const profile = {
   name: "Charles William S. Bajura",
@@ -22,7 +33,22 @@ export const profile = {
   ],
 };
 
-export const tickerItems = ["SHIP", "LEARN", "IMPROVE", "BUILD", "SOLVE", "AUTOMATE"];
+// Logo marquee. Local files from assets/languages, assets/frameworks and assets/tools. `width` and `height`
+// are the files' natural size (they reserve the right box before the image loads). `invert` is for a
+// near-black logo that would disappear on the dark page.
+export const techLogos = [
+  { name: "JavaScript", src: javascriptLogo, width: 1200, height: 1200 },
+  { name: "TypeScript", src: typescriptLogo, width: 450, height: 450 },
+  { name: "Python", src: pythonLogo, width: 512, height: 512 },
+  { name: "Java", src: javaLogo, width: 348, height: 348 },
+  { name: "React", src: reactLogo, width: 533, height: 576 },
+  { name: "Laravel", src: laravelLogo, width: 547, height: 365 },
+  { name: "FastAPI", src: fastapiLogo, width: 300, height: 300 },
+  { name: "Supabase", src: supabaseLogo, width: 512, height: 512 },
+  { name: "Cloudflare", src: cloudflareLogo, width: 447, height: 447 },
+  { name: "Visual Studio Code", src: vscodeLogo, width: 447, height: 447 },
+  { name: "OpenCode", src: opencodeLogo, width: 554, height: 554, invert: true },
+];
 
 // Extra paragraphs shown in the About section.
 export const aboutDetails = [
