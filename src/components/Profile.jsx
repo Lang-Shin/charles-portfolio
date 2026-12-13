@@ -109,7 +109,10 @@ export default function Profile() {
           </ScrollFade>
         </div>
 
-        <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} monogram={profile.monogram} />
+        {/* Scroll-linked opacity lives on this wrapper; pointer tilt lives inside Portrait. */}
+        <ScrollFade lift>
+          <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} monogram={profile.monogram} />
+        </ScrollFade>
       </div>
     </section>
   );

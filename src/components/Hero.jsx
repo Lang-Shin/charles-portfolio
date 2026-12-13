@@ -53,7 +53,7 @@ export default function Hero({ ready }) {
                 className="min-w-0 font-['Bitcount_Grid_Double',ui-monospace,monospace] text-[0.8em] font-normal normal-case leading-none tracking-normal text-accent [text-shadow:0_0_22px_rgba(97,217,233,0.35)]"
                 initial={reduce ? false : { opacity: 0 }}
                 animate={show ? { opacity: 1 } : { opacity: 0 }}
-                transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 1 }}
+                transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 0.55 }}
                 onAnimationComplete={() => show && setTyping(true)}
               >
                 <Typewriter text="</>" className="pr-[0.3em]" active={typing} typeMs={180} holdFullMs={2000} deleteMs={100} holdEmptyMs={350} />
@@ -69,7 +69,7 @@ export default function Hero({ ready }) {
                 className="mt-[0.1em] h-px flex-1 origin-left bg-ink/25"
                 initial={reduce ? false : { scaleX: 0 }}
                 animate={show ? { scaleX: 1 } : { scaleX: 0 }}
-                transition={{ duration: 1.4, ease: EASE, delay: reduce ? 0 : 0.7 }}
+                transition={{ duration: 1.4, ease: EASE, delay: reduce ? 0 : 0.45 }}
               />
             </MaskLine>
             <MaskLine
@@ -90,14 +90,14 @@ export default function Hero({ ready }) {
             className="h-px w-full origin-left bg-ink/20"
             initial={reduce ? false : { scaleX: 0 }}
             animate={show ? { scaleX: 1 } : { scaleX: 0 }}
-            transition={{ duration: 1.3, ease: EASE, delay: reduce ? 0 : 0.75 }}
+            transition={{ duration: 1.3, ease: EASE, delay: reduce ? 0 : 0.5 }}
           />
           <div className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-            <motion.p {...after(0.95)} className="max-w-md text-pretty text-base leading-[1.7] text-muted sm:text-lg">
+            <motion.p {...after(0.6)} className="max-w-md text-pretty text-base leading-[1.7] text-muted sm:text-lg">
               {profile.tagline}
             </motion.p>
             <motion.a
-              {...after(1.15)}
+              {...after(0.75)}
               href="#about"
               aria-label="Scroll to profile"
               className="group flex shrink-0 items-center gap-3 self-start text-xs font-medium tracking-[0.18em] text-muted transition-colors hover:text-ink sm:self-auto"

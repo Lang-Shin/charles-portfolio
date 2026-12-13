@@ -44,7 +44,7 @@ export const SCROLL_FADE = {
   minRange: 96, // px floor for the fade zone
   maxRangeShare: 0.42, // the two fade zones may use at most this share of the space below the navbar each
   minRamp: 60, // px floor for an entry ramp, whether `delay` or the end of the page shortened it
-  lift: 24, // px of upward travel for containers (`lift`): starts 24px low, ends at 0
+  lift: 16, // px of upward travel for containers (lift): starts 16px low, ends at 0
   // Critical damping is 2 * sqrt(stiffness * mass) = 15.49. The starting guess of 25 is
   // overdamped (ratio 1.6): opacity trailed the scroll by ~0.15 to 0.3 and took ~0.5 s to settle
   // after scrolling stopped. 15.5 follows wheel steps without overshoot and settles in ~0.1 s.
