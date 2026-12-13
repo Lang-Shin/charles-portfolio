@@ -35,6 +35,19 @@ const SCROLL_SPRING = { stiffness: 80, damping: 16, mass: 0.8 }; // critical: 2 
 const TILT = { rotateX: 10, rotateY: 12, scale: 0.05, depth: 30 };
 const PERSPECTIVE = 1200;
 
+// Small floating glass labels around the portrait. Positions keep clear of the face (about 28-52% across,
+// 30-58% down of the stage). Each label drifts on its own cycle (.float-a/b/c in index.css).
+const GLYPH = {
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5",
+  bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+  spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",
+};
+const LABELS = [
+  { text: "Full-stack Development", glyph: "code", pos: "right-0 top-[22%]", float: "float-a" },
+  { text: "Business Automation", glyph: "bolt", pos: "right-[-1%] top-[39%]", float: "float-b" },
+  { text: "Exploring AI & ML", glyph: "spark", pos: "left-[27%] top-[5%]", float: "float-c" },
+];
+
 const clamp1 = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
 
 /** 0 -> 1 over [a0, a1], held, then 1 -> 0 over [b0, b1]. */
@@ -59,6 +72,8 @@ export default function Portrait({ src, alt, monogram = "" }) {
   const ringScale = useTransform(progress, [0.06, 0.4], [0.9, 1]);
   const ringSpin = useTransform(progress, [0.06, 0.45], [-30, 0]);
 
+  const labelOpacity = useFade(progress, 0.2, 0.46, 0.68, 0.92);
+  const labelLift = useTransform(progress, [0.2, 0.46, 0.68, 0.92], [24, 0, 0, -14]);
   const photoOpacity = useFade(progress, 0.12, 0.42, 0.68, 0.92);
   const photoLift = useTransform(progress, [0.12, 0.45, 0.68, 0.92], [65, 0, 0, -24]);
   const photoScaleIn = useTransform(progress, [0.12, 0.45], [0.88, 1]);
@@ -83,6 +98,8 @@ export default function Portrait({ src, alt, monogram = "" }) {
   const ringRotX = useTransform(py, (v) => v * -3);
   const lightX = useTransform(px, (v) => v * -16);
   const lightY = useTransform(py, (v) => v * -11);
+  const labelX = useTransform(px, (v) => v * 18);
+  const labelY = useTransform(py, (v) => v * 12);
   const monoX = useTransform(px, (v) => v * -5);
   const monoY = useTransform(py, (v) => v * -3);
 
@@ -112,7 +129,7 @@ export default function Portrait({ src, alt, monogram = "" }) {
       onPointerEnter={track}
       onPointerMove={track}
       onPointerLeave={rest}
-      className="group relative mx-auto aspect-square w-full max-w-[34rem] select-none lg:-mr-[6%] lg:w-[112%] lg:max-w-none"
+      className="group relative mx-auto aspect-square w-full max-w-[34rem] select-none lg:max-w-none"
     >
       {/* Outlined monogram, deepest layer */}
       {monogram && (
@@ -122,8 +139,8 @@ export default function Portrait({ src, alt, monogram = "" }) {
           style={s({ opacity: monoOpacity, y: monoParallax })}
         >
           <motion.div className="absolute inset-0" style={{ x: monoX, y: monoY }}>
-            <div className="absolute -left-[4%] top-[2%]">
-              <span className="text-outline-soft block text-[clamp(8rem,22vw,17rem)] font-extrabold leading-none tracking-[-0.06em]">
+            <div className="absolute -right-[2%] top-0">
+              <span className="text-outline-soft block text-[clamp(6rem,14vw,11rem)] font-extrabold leading-none tracking-[-0.06em]">
                 {monogram}
               </span>
             </div>
@@ -173,6 +190,13 @@ export default function Portrait({ src, alt, monogram = "" }) {
         className="absolute inset-x-0 bottom-0 z-10 will-change-transform"
         style={s({ ...persp, opacity: photoOpacity, y: photoLift, scale: photoScaleIn, rotateY: photoTurn, filter: photoFilter })}
       >
+        {/* Soft directional shadow: the subject casts a dark pool toward the name (to the left and a little
+            down), so the letters running behind the portrait read as sitting further back. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-[22%] bottom-[2%] top-[6%] w-[70%]"
+          style={{ background: "radial-gradient(60% 62% at 62% 52%, rgba(3,4,7,0.78), rgba(3,4,7,0.42) 45%, transparent 75%)" }}
+        />
         <motion.div
           style={{ ...persp, x: photoX, y: photoY, z: photoZ, rotateX, rotateY, scale: photoScale, transformOrigin: "50% 50%" }}
         >
@@ -191,6 +215,26 @@ export default function Portrait({ src, alt, monogram = "" }) {
           </div>
         </motion.div>
       </motion.div>
-    </div>
+
+      {/* Floating glass labels, in front of the photo and clear of the face */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 z-20"
+        style={s({ opacity: labelOpacity, y: labelLift })}
+      >
+        <motion.div className="absolute inset-0" style={{ x: labelX, y: labelY }}>
+          {LABELS.map((l) => (
+            <span key={l.text} className={`absolute ${l.pos}`}>
+              <span
+                className={`${l.float} flex items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/15 bg-ink/[0.06] px-2.5 py-1 text-[0.65rem] font-medium tracking-wide text-ink/90 backdrop-blur-md sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-xs`}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-accent" aria-hidden="true">
+                  <path d={GLYPH[l.glyph]} />
+                </svg>
+                {l.text}
+              </span>
+            </span>
+          ))}
+        </motion.div>
+      </motion.div>    </div>
   );
 }

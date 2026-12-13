@@ -57,60 +57,85 @@ function HighlightWord({ word, bg }) {
   );
 }
 
+// The big name shows the first two names; the full name (with the last name and initial) stays in the accessible text.
+const NAME_PARTS = profile.name.split(" ");
+const NAME_LINES = [NAME_PARTS[0], NAME_PARTS[1]];
+
 export default function Profile() {
   return (
     <section id="about" className="relative isolate overflow-x-clip px-5 py-24 text-ink sm:px-10 md:py-32 lg:px-16">
       <Ambient tone="about" />
-      <div className="mx-auto grid max-w-[88rem] items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6">
-        <div>
-          <ScrollFade
-            as="p"
-            className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_1px_rgba(97,217,233,0.6)]" aria-hidden="true" />
-            Profile
-          </ScrollFade>
+      <div className="mx-auto max-w-[88rem]">
+        {/* 1. Name and portrait. The portrait's stage reaches back under the end of the name, and
+            the photo itself sits in front of it, so the two overlap a little. */}
+        <div className="grid items-center gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:gap-0">
+          <div className="relative z-[5]">
+            <ScrollFade
+              as="p"
+              className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_1px_rgba(97,217,233,0.6)]" aria-hidden="true" />
+              Profile
+            </ScrollFade>
 
-          <ScrollFade lift={16}>
-            <h2 className="[--step:clamp(0.75rem,4.2vw,3rem)] text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[1.14] tracking-[-0.035em]">
-              <span className="sr-only">{aboutHeadline.map((l) => `${l.lead} ${l.word}`).join(" ")}</span>
-              <span aria-hidden="true" className="block">
-                {aboutHeadline.map((l, i) => (
-                  <span key={l.word} className="block whitespace-nowrap" style={{ marginLeft: `calc(var(--step) * ${i})` }}>
-                    {l.lead}
-                    <HighlightWord word={l.word} bg={l.bg} />
-                  </span>
-                ))}
-              </span>
-            </h2>
-          </ScrollFade>
+            <ScrollFade lift={16}>
+              <h2 className="text-[clamp(3.5rem,22vw,5.75rem)] font-extrabold leading-[0.88] tracking-[-0.045em] sm:text-[clamp(5rem,17vw,9rem)] lg:text-[clamp(7rem,13.6vw,13rem)]">
+                <span className="sr-only">{profile.name}</span>
+                {/* w-max: the gradient spans the full width of the text, even where it runs past the column
+                    and under the portrait. It stays white for the first part and darkens toward the portrait. */}
+                <span
+                  aria-hidden="true"
+                  className="block w-max bg-clip-text text-transparent"
+                  style={{ backgroundImage: "linear-gradient(90deg, #f4f4f5 0%, #f4f4f5 58%, rgba(244,244,245,0.2) 100%)" }}
+                >
+                  {NAME_LINES.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </span>
+              </h2>
+              <p className="mt-5 text-sm font-medium uppercase tracking-[0.28em] text-accent sm:text-base">{profile.subtitle}</p>
+            </ScrollFade>
+          </div>
 
-          <ScrollFade delay={30} stages className="mt-10 max-w-xl sm:mt-14">
-            <Stage n={1} aria-hidden="true" className="mb-8 h-px w-full bg-ink/15" />
-            <Stage as="p" n={2} className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
-              {profile.name}
-            </Stage>
-            <Stage as="p" n={2} className="mt-1 text-base font-medium text-accent">
-              {profile.subtitle}
-            </Stage>
-            <Stage n={3} className="mt-6 space-y-4 text-base leading-[1.75] text-muted sm:text-lg">
-              {profile.intro.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </Stage>
-            <Stage as="dl" n={4} className="mt-8 divide-y divide-ink/10 border-y border-ink/10 text-sm">
-              {profileFacts.map((f) => (
-                <div key={f.label} className="grid grid-cols-[6.5rem_1fr] gap-4 py-3">
-                  <dt className="text-muted">{f.label}</dt>
-                  <dd className="text-ink">{f.value}</dd>
-                </div>
-              ))}
-            </Stage>
-          </ScrollFade>
+          {/* Scroll-linked reveal lives inside Portrait (it has its own scroll progress), so no ScrollFade here. */}
+          <div className="-mt-6 lg:-ml-[27%] lg:mt-0">
+            <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} monogram={profile.monogram} />
+          </div>
         </div>
 
-        {/* Portrait reveals itself from the page scroll (see Portrait.jsx), so it is not wrapped in ScrollFade. */}
-        <Portrait src={profile.photo} alt={`Portrait of ${profile.name}`} monogram={profile.monogram} />
+        {/* 2. Manifesto */}
+        <ScrollFade lift={16} className="mt-16 lg:mt-24">
+          <h3 className="[--step:clamp(0.75rem,4.2vw,3rem)] text-[clamp(1.75rem,4.1vw,4.1rem)] font-extrabold uppercase leading-[1.14] tracking-[-0.035em]">
+            <span className="sr-only">{aboutHeadline.map((l) => `${l.lead} ${l.word}`).join(" ")}</span>
+            <span aria-hidden="true" className="block">
+              {aboutHeadline.map((l, i) => (
+                <span key={l.word} className="block whitespace-nowrap" style={{ marginLeft: `calc(var(--step) * ${i})` }}>
+                  {l.lead}
+                  <HighlightWord word={l.word} bg={l.bg} />
+                </span>
+              ))}
+            </span>
+          </h3>
+        </ScrollFade>
+
+        {/* 3. Introduction and facts */}
+        <ScrollFade delay={30} stages className="mt-14 grid gap-10 border-t border-ink/15 pt-10 md:grid-cols-2 md:gap-16 lg:mt-20">
+          <Stage n={2} className="max-w-xl space-y-4 text-base leading-[1.75] text-muted sm:text-lg">
+            {profile.intro.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </Stage>
+          <Stage as="dl" n={3} className="divide-y divide-ink/10 self-start border-y border-ink/10 text-sm">
+            {profileFacts.map((f) => (
+              <div key={f.label} className="grid grid-cols-[6.5rem_1fr] gap-4 py-3">
+                <dt className="text-muted">{f.label}</dt>
+                <dd className="text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </Stage>
+        </ScrollFade>
       </div>
     </section>
   );

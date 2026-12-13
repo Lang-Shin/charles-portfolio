@@ -778,3 +778,30 @@ html.cursor-down.cursor-hover .cursor-ring {
     transition: none;
   }
 }
+/* ---------- Floating labels around the portrait ---------- */
+/* Same gentle bob, three different cycles and phases, so the labels never move together. */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+.float-a {
+  animation: float-y 6.5s ease-in-out infinite;
+}
+.float-b {
+  animation: float-y 8s ease-in-out -2.5s infinite;
+}
+.float-c {
+  animation: float-y 7.2s ease-in-out -4.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-a,
+  .float-b,
+  .float-c {
+    animation: none;
+  }
+}
