@@ -458,20 +458,24 @@ body::before {
 .menu-item {
   transition: opacity 0.4s ease;
 }
-.menu-list:hover .menu-item:not(:hover),
-.menu-list:has(:focus-visible) .menu-item:not(:has(:focus-visible)) {
+.menu-list:has(.menu-link:focus-visible) .menu-item:not(:has(.menu-link:focus-visible)) {
   opacity: 0.4;
+}
+@media (hover: hover) {
+  .menu-list:has(.menu-link:hover) .menu-item:not(:has(.menu-link:hover)) {
+    opacity: 0.4;
+  }
 }
 .menu-num {
   color: rgb(244 244 245 / 0.5);
   transition: color 0.5s var(--ease-out);
 }
-.menu-link:focus-visible .menu-num,
-.menu-link[aria-current="true"] .menu-num {
+.menu-row:has(.menu-link:focus-visible) .menu-num,
+.menu-row:has(.menu-link[aria-current="true"]) .menu-num {
   color: var(--color-accent);
 }
 @media (hover: hover) {
-  .menu-link:hover .menu-num {
+  .menu-row:has(.menu-link:hover) .menu-num {
     color: var(--color-accent);
   }
 }
@@ -570,8 +574,6 @@ body::before {
   html.has-custom-cursor [data-native-cursor] * {
     cursor: default !important;
   }
-  html.has-custom-cursor [data-native-cursor] a,
-  html.has-custom-cursor [data-native-cursor] a *,
   html.has-custom-cursor button[data-native-cursor],
   html.has-custom-cursor button[data-native-cursor] * {
     cursor: pointer !important;
@@ -635,14 +637,14 @@ html.cursor-active .cursor-layer {
 }
 /* Over a button or link: the ring fills with the accent and shows its label; the dot steps aside. */
 html.cursor-hover .cursor-ring {
-  transform: scale(2.4);
+  transform: scale(var(--cursor-scale, 2.4));
   background-color: #61d9e9;
   border-color: transparent;
   box-shadow: 0 0 40px 6px rgba(97, 217, 233, 0.35);
 }
 html.cursor-hover .cursor-label {
   opacity: 1;
-  transform: scale(0.4167); /* cancels the ring's 2.4x so the text stays 11px */
+  transform: scale(calc(1 / var(--cursor-scale, 2.4))); /* cancels the ring scale so the text stays 11px */
 }
 html.cursor-hover .cursor-dot {
   transform: scale(0);
@@ -652,7 +654,7 @@ html.cursor-down .cursor-ring {
   transform: scale(0.85);
 }
 html.cursor-down.cursor-hover .cursor-ring {
-  transform: scale(2.1);
+  transform: scale(calc(var(--cursor-scale, 2.4) * 0.875));
 }
 @media (prefers-reduced-motion: reduce) {
   .cursor-ring,

@@ -72,7 +72,7 @@ function useActiveSection() {
   return [active, select];
 }
 
-export default function Navbar({ onReplay }) {
+export default function Navbar() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [active, select] = useActiveSection();
@@ -144,29 +144,36 @@ export default function Navbar({ onReplay }) {
       <div id="site-menu" data-open={open} inert={!open} className="menu-overlay fixed inset-0 z-50 overflow-y-auto bg-panel text-ink">
         <div className="flex min-h-full flex-col px-5 pb-6 pt-24 sm:px-10 sm:pb-8">
           <nav aria-label="Primary" className="flex flex-1 items-center">
-            <ul className="menu-list flex w-full flex-col" data-native-cursor="">
+            <ul className="menu-list flex w-full flex-col">
               {menuLinks.map((l, i) => {
                 const id = l.href.slice(1);
                 return (
                   <li key={l.href} className="menu-item">
-                    <a
-                      href={l.href}
-                      onClick={(e) => go(e, l.href)}
-                      aria-current={active === id ? "true" : undefined}
-                      className="menu-link group flex items-baseline gap-4 sm:gap-6"
-                    >
-                      <span className="menu-num w-6 shrink-0 text-xs tracking-[0.12em] sm:w-8">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="block overflow-hidden pb-[0.08em]">
-                        <span className="menu-text block text-[clamp(2.25rem,min(8.5vw,10vh),6.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]" style={{ "--i": i }}>
-                          <span className="flip">
-                            <span className="flip-a">{l.label}</span>
-                            <span className="flip-b" aria-hidden="true">
-                              {l.label}
+                    {/* The row holds the number and the link side by side. Only the link (as wide as its text)
+                        is interactive, so empty space beside the text does nothing. */}
+                    <div className="menu-row flex items-baseline gap-4 sm:gap-6">
+                      <span aria-hidden="true" className="menu-num w-6 shrink-0 text-xs tracking-[0.12em] sm:w-8">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <a
+                        href={l.href}
+                        onClick={(e) => go(e, l.href)}
+                        aria-current={active === id ? "true" : undefined}
+                        data-cursor-scale="1.75"
+                        className="menu-link inline-block w-fit"
+                      >
+                        <span className="block overflow-hidden pb-[0.08em]">
+                          <span className="menu-text block text-[clamp(2.25rem,min(8.5vw,10vh),6.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]" style={{ "--i": i }}>
+                            <span className="flip">
+                              <span className="flip-a">{l.label}</span>
+                              <span className="flip-b" aria-hidden="true">
+                                {l.label}
+                              </span>
                             </span>
                           </span>
                         </span>
-                      </span>
-                    </a>
+                      </a>
+                    </div>
                   </li>
                 );
               })}
@@ -175,16 +182,6 @@ export default function Navbar({ onReplay }) {
 
           <div className="menu-foot flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs uppercase tracking-[0.14em] text-ink/60">
             <span>{profile.role}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                onReplay?.();
-              }}
-              className="uppercase tracking-[0.14em] transition-colors hover:text-ink"
-            >
-              Replay intro
-            </button>
             {email ? (
               <a href={email} className="transition-colors hover:text-ink">
                 {email.replace(/^mailto:/, "")}

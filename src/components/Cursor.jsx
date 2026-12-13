@@ -60,6 +60,9 @@ export default function Cursor() {
       const on = !!t && !t.matches(":disabled, [aria-disabled='true']");
       root.classList.toggle("cursor-hover", on);
       if (on) label.textContent = t.dataset.cursor || "View";
+      // An element can ask for a different disc size (data-cursor-scale); the default comes from the CSS.
+      if (on && t.dataset.cursorScale) root.style.setProperty("--cursor-scale", t.dataset.cursorScale);
+      else root.style.removeProperty("--cursor-scale");
     };
     // A click can change what the pointer is over (the Menu button becomes Close): re-evaluate.
     const onClick = (e) => requestAnimationFrame(() => onOver(e));
@@ -68,6 +71,7 @@ export default function Cursor() {
     const onLeave = () => {
       shown = false;
       root.classList.remove("cursor-active", "cursor-hover", "cursor-down", "cursor-native");
+      root.style.removeProperty("--cursor-scale");
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -85,6 +89,7 @@ export default function Cursor() {
       window.removeEventListener("pointerup", onUp);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       root.classList.remove("has-custom-cursor", "cursor-active", "cursor-hover", "cursor-down", "cursor-native");
+      root.style.removeProperty("--cursor-scale");
     };
   }, [reduce]);
 

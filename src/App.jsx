@@ -59,7 +59,7 @@ export default function App() {
       <ParticleField />
       {/* Behind the intro the page is hidden from keyboard and screen readers, and the menu stays out of sight until the hero starts. */}
       <div inert={intro} className={`transition-opacity duration-700 ${intro ? "opacity-0" : "opacity-100"}`}>
-        <Navbar onReplay={replay} />
+        <Navbar />
       </div>
       <main inert={intro}>
         <Hero ready={heroReady} />
