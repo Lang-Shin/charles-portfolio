@@ -54,20 +54,25 @@ export default function Cursor() {
     };
 
     const onOver = (e) => {
-      const t = e.target instanceof Element ? e.target.closest(INTERACTIVE) : null;
+      const native = e.target instanceof Element && !!e.target.closest("[data-native-cursor]");
+      root.classList.toggle("cursor-native", native);
+      const t = !native && e.target instanceof Element ? e.target.closest(INTERACTIVE) : null;
       const on = !!t && !t.matches(":disabled, [aria-disabled='true']");
       root.classList.toggle("cursor-hover", on);
       if (on) label.textContent = t.dataset.cursor || "View";
     };
+    // A click can change what the pointer is over (the Menu button becomes Close): re-evaluate.
+    const onClick = (e) => requestAnimationFrame(() => onOver(e));
     const onDown = () => root.classList.add("cursor-down");
     const onUp = () => root.classList.remove("cursor-down");
     const onLeave = () => {
       shown = false;
-      root.classList.remove("cursor-active", "cursor-hover", "cursor-down");
+      root.classList.remove("cursor-active", "cursor-hover", "cursor-down", "cursor-native");
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
+    document.addEventListener("click", onClick, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -75,10 +80,11 @@ export default function Cursor() {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("click", onClick);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       document.documentElement.removeEventListener("pointerleave", onLeave);
-      root.classList.remove("has-custom-cursor", "cursor-active", "cursor-hover", "cursor-down");
+      root.classList.remove("has-custom-cursor", "cursor-active", "cursor-hover", "cursor-down", "cursor-native");
     };
   }, [reduce]);
 

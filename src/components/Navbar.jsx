@@ -124,28 +124,27 @@ export default function Navbar({ onReplay }) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="site-menu"
-          data-cursor={open ? "Close" : "Menu"}
-          className={`menu-toggle pointer-events-auto group flex items-center gap-3 rounded-full px-3 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
-            open ? "text-ink" : "text-ink"
-          }`}
+          data-cursor="Menu"
+          {...(open ? { "data-native-cursor": "" } : {})}
+          className={`menu-toggle pointer-events-auto group flex items-center gap-3 px-3 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${open ? "text-ink hover:text-accent focus-visible:text-accent" : "text-ink"}`}
         >
-          <span className="relative block h-[1.1em] overflow-hidden">
+          <span className="menu-toggle-label relative block h-[1.1em] overflow-hidden">
             <span className={`block transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "-translate-y-full" : ""}`}>Menu</span>
             <span aria-hidden="true" className={`absolute inset-x-0 top-full block transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "-translate-y-full" : ""}`}>
               Close
             </span>
           </span>
-          <span className="relative block h-3 w-8" aria-hidden="true">
+          <span className={`relative block h-3 w-8 transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] motion-reduce:transition-none ${open ? "group-hover:rotate-90 group-focus-visible:rotate-90" : ""}`} aria-hidden="true">
             <span className={`absolute left-0 h-px bg-current transition-all duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "top-1/2 w-full rotate-45" : "top-0 w-full group-hover:w-2/3"}`} />
             <span className={`absolute right-0 h-px bg-current transition-all duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "top-1/2 w-full -rotate-45" : "bottom-0 w-2/3 group-hover:w-full"}`} />
           </span>
         </button>
       </div>
 
-      <div id="site-menu" data-open={open} inert={!open} className="menu-overlay fixed inset-0 z-50 bg-panel text-ink">
-        <div className="flex h-full flex-col px-5 pb-6 pt-24 sm:px-10 sm:pb-8">
+      <div id="site-menu" data-open={open} inert={!open} className="menu-overlay fixed inset-0 z-50 overflow-y-auto bg-panel text-ink">
+        <div className="flex min-h-full flex-col px-5 pb-6 pt-24 sm:px-10 sm:pb-8">
           <nav aria-label="Primary" className="flex flex-1 items-center">
-            <ul className="menu-list flex w-full flex-col">
+            <ul className="menu-list flex w-full flex-col" data-native-cursor="">
               {menuLinks.map((l, i) => {
                 const id = l.href.slice(1);
                 return (
@@ -158,9 +157,13 @@ export default function Navbar({ onReplay }) {
                     >
                       <span className="menu-num w-6 shrink-0 text-xs tracking-[0.12em] sm:w-8">{String(i + 1).padStart(2, "0")}</span>
                       <span className="block overflow-hidden pb-[0.08em]">
-                        <span className="menu-text block text-[clamp(2.5rem,8.5vw,6.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]" style={{ "--i": i }}>
-                          {l.label}
-                          <span className="menu-arrow ml-4 inline-block text-accent" aria-hidden="true">&rarr;</span>
+                        <span className="menu-text block text-[clamp(2.25rem,min(8.5vw,10vh),6.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]" style={{ "--i": i }}>
+                          <span className="flip">
+                            <span className="flip-a">{l.label}</span>
+                            <span className="flip-b" aria-hidden="true">
+                              {l.label}
+                            </span>
+                          </span>
                         </span>
                       </span>
                     </a>
