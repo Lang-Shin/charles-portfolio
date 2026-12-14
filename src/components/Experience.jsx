@@ -110,9 +110,9 @@ const FADE = {
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 
-// Small uppercase label used across the overlay.
+// Section label, e.g. "( PROBLEM )": small monospace caps in muted light gray.
 const Eyebrow = ({ as: Tag = "p", className = "", children }) => (
-  <Tag className={`text-[0.625rem] font-semibold uppercase leading-none tracking-[0.2em] @[56rem]:text-[0.6875rem] ${className}`}>{children}</Tag>
+  <Tag className={`whitespace-nowrap font-mono text-[0.6875rem] font-medium uppercase leading-none tracking-[0.12em] text-[#B4BEC9] @[56rem]:text-[0.75rem] ${className}`}>{children}</Tag>
 );
 
 // Four-point sparkle, centred on (x, y) with radius r.
@@ -258,7 +258,7 @@ const TONES = {
 };
 
 /** Problem or solution Bento panel: label and heading beside a small illustration, then the text. */
-function StoryPanel({ n, label, title, tone, art, artAt, reduce, children }) {
+function StoryPanel({ label, title, tone, art, artAt, reduce, children }) {
   const t = TONES[tone];
   return (
     <div
@@ -268,9 +268,7 @@ function StoryPanel({ n, label, title, tone, art, artAt, reduce, children }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
-          <Eyebrow className="text-[#B4BEC9]">
-            <span style={{ color: t.accent }}>{n}</span> / {label}
-          </Eyebrow>
+          <Eyebrow>{label}</Eyebrow>
           <h4 className="mt-2.5 text-[1.0625rem] font-semibold leading-tight tracking-[-0.015em] text-ink @[56rem]:mt-3 @[56rem]:text-[1.375rem] @[64rem]:text-[1.5rem]">
             {title}
           </h4>
@@ -305,7 +303,7 @@ function StoryPanel({ n, label, title, tone, art, artAt, reduce, children }) {
  * Sizing follows the card width (container queries), so everything fits inside the banner on desktop.
  * Narrow cards (tablets, phones) scroll inside the panel; the close button stays put.
  */
-function Details({ item, number, id, closeRef, onClose }) {
+function Details({ item, id, closeRef, onClose }) {
   const reduce = useReducedMotion();
   const present = useIsPresent();
   const [scrolled, setScrolled] = useState(false);
@@ -323,7 +321,6 @@ function Details({ item, number, id, closeRef, onClose }) {
       };
   const group = reduce ? FADE : RISE;
 
-  const projectNo = String(number).padStart(3, "0");
   // The final period carries the accent ("Halili PMS.").
   const name = item.name.replace(/\.$/, "");
 
@@ -372,10 +369,7 @@ function Details({ item, number, id, closeRef, onClose }) {
         <div className="flex min-h-full flex-col gap-3 p-4 @[48rem]:p-5 @[56rem]:gap-3.5 @[56rem]:p-6 @[64rem]:gap-[1.125rem] @[64rem]:p-7">
           {/* Label and title */}
           <motion.div data-g="" variants={group} custom={AT.title} className="pr-12">
-            <Eyebrow className="text-[#B4BEC9]">
-              Client project <span className="text-accent">/ {projectNo}</span>
-            </Eyebrow>
-            <p data-title="" className="mt-2 text-[1.625rem] font-bold leading-none tracking-[-0.035em] text-ink @[48rem]:text-[2rem] @[64rem]:mt-3 @[64rem]:text-[2.75rem]">
+            <p data-title="" className="text-[1.625rem] font-bold leading-none tracking-[-0.035em] text-ink @[48rem]:text-[2rem] @[64rem]:text-[2.75rem]">
               {name}
               <span className="text-accent">.</span>
             </p>
@@ -410,12 +404,12 @@ function Details({ item, number, id, closeRef, onClose }) {
           {/* Problem and solution: equal Bento panels side by side once the card is wide enough */}
           <div className="grid flex-1 gap-3 @[40rem]:auto-rows-fr @[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @[64rem]:gap-4">
             <motion.div data-g="" variants={group} custom={AT.problem} className="grid">
-              <StoryPanel n="01" label="The problem" title={item.problemTitle} tone="problem" art={<NotebookArt />} artAt={AT.problemArt} reduce={reduce}>
+              <StoryPanel label="( PROBLEM )" title={item.problemTitle} tone="problem" art={<NotebookArt />} artAt={AT.problemArt} reduce={reduce}>
                 {item.problem}
               </StoryPanel>
             </motion.div>
             <motion.div data-g="" variants={group} custom={AT.solution} className="grid">
-              <StoryPanel n="02" label="The solution" title={item.solutionTitle} tone="solution" art={<LaptopArt />} artAt={AT.solutionArt} reduce={reduce}>
+              <StoryPanel label="( SOLUTION )" title={item.solutionTitle} tone="solution" art={<LaptopArt />} artAt={AT.solutionArt} reduce={reduce}>
                 {item.solution}
               </StoryPanel>
             </motion.div>
@@ -430,8 +424,8 @@ function Details({ item, number, id, closeRef, onClose }) {
             style={{ backgroundColor: C.tech }}
           >
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-              <Eyebrow as="h4" className="shrink-0 text-[#B4BEC9]">
-                Technology stack
+              <Eyebrow as="h4" className="shrink-0">
+                ( TECHNOLOGY STACK )
               </Eyebrow>
               <ul className="flex flex-wrap gap-1.5 @[56rem]:gap-2">
                 {item.stack.map((t) => (
@@ -451,7 +445,7 @@ function Details({ item, number, id, closeRef, onClose }) {
  * slide, closed, and the pointer is a mouse, it leans up to 4 degrees toward the cursor and a soft
  * light follows the cursor. The cursor shows "View".
  */
-function Banner({ item, number, active, eager, open, onOpen, onClose }) {
+function Banner({ item, active, eager, open, onOpen, onClose }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const triggerRef = useRef(null);
@@ -596,7 +590,7 @@ function Banner({ item, number, active, eager, open, onOpen, onClose }) {
         />
 
         <AnimatePresence>
-          {open && <Details key="details" item={item} number={number} id={detailsId} closeRef={closeRef} onClose={close} />}
+          {open && <Details key="details" item={item} id={detailsId} closeRef={closeRef} onClose={close} />}
         </AnimatePresence>
       </figure>
     </motion.div>
@@ -711,7 +705,6 @@ export default function ExperienceShowcase({ index, go }) {
           >
             <Banner
               item={item}
-              number={i + 1}
               active={isActive}
               eager={Math.abs(offset) <= 1}
               open={openId === item.id}
