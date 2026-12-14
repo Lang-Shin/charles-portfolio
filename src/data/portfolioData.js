@@ -11,6 +11,7 @@ import supabaseLogo from "../../assets/tools/supabase.webp";
 import cloudflareLogo from "../../assets/tools/cloudflare.png";
 import vscodeLogo from "../../assets/tools/vscode.png";
 import opencodeLogo from "../../assets/tools/opencode.png";
+import haliliBanner from "../../assets/Experience/HaliliBH.png";
 
 export const profile = {
   name: "Charles William S. Bajura",
@@ -105,23 +106,30 @@ export const projects = [
   },
 ];
 
-// Experience entries. `highlights` is optional.
+// Client engagements (Experience section), newest first. To add one: put its banner in
+// assets/Experience, import it above, and add an entry. `banner.width`/`height` are the file's
+// natural size; the card keeps that ratio. A `stack` name that matches a `techLogos` name shows its logo.
 export const experience = [
   {
-    placeholder: true,
-    title: "Role or position",
-    org: "Company or organization",
-    dates: "Start - End",
-    description: "A short description of your responsibilities, focus, and impact.",
-    highlights: [],
-  },
-  {
-    placeholder: true,
-    title: "Role or position",
-    org: "Company or organization",
-    dates: "Start - End",
-    description: "A short description of your responsibilities, focus, and impact.",
-    highlights: [],
+    id: "halili-pms",
+    name: "Halili PMS",
+    fullName: "Halili Property Management System",
+    client: "Halili Boarding House",
+    role: "Freelance Full-Stack Developer",
+    year: "2026",
+    type: "Client Project",
+    status: "Deployed to production",
+    banner: {
+      src: haliliBanner,
+      width: 1672,
+      height: 941,
+      alt: "Halili PMS banner: the property dashboard on a laptop and the tenant portal on a phone, beside the system's features: tenant, room, billing and payment management, digital receipts, reports and notifications.",
+    },
+    problem:
+      "Halili Boarding House relied on handwritten records to manage tenants, room occupancy, rental payments and utility bills. Keeping track of what each tenant owed, and keeping the records organized, took a lot of time.",
+    solution:
+      "A custom property management system, built and deployed to production. It brings tenant management, room occupancy, rental billing, utility calculations, payment recording, digital receipts and financial reporting into one place.",
+    stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "PostgreSQL", "shadcn/ui"],
   },
 ];
 
