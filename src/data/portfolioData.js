@@ -5,6 +5,9 @@ import typescriptLogo from "../../assets/languages/ts.png";
 import pythonLogo from "../../assets/languages/python.webp";
 import javaLogo from "../../assets/languages/java.png";
 import reactLogo from "../../assets/tools/react.png";
+import viteLogo from "../../assets/tools/vite.webp";
+import tailwindLogo from "../../assets/frameworks/tailwind.png";
+import postgresqlLogo from "../../assets/languages/postgresql.webp";
 import laravelLogo from "../../assets/frameworks/laravel.png";
 import fastapiLogo from "../../assets/frameworks/fastapi.webp";
 import supabaseLogo from "../../assets/tools/supabase.webp";
@@ -34,17 +37,22 @@ export const profile = {
   ],
 };
 
-// Logo marquee. Local files from assets/languages, assets/frameworks and assets/tools. `width` and `height`
-// are the files' natural size (they reserve the right box before the image loads). `invert` is for a
-// near-black logo that would disappear on the dark page.
+// Logo marquee, and the logos on technology tags. Local files from assets/languages, assets/frameworks and
+// assets/tools. `width` and `height` are the files' natural size (they reserve the right box before the
+// image loads). `invert` is for a near-black logo that would disappear on the dark page. `scale` evens out
+// a file with a lot of transparent padding (the Tailwind mark fills only 56% of its square).
+// A tag whose name matches a `name` here shows that logo.
 export const techLogos = [
   { name: "JavaScript", src: javascriptLogo, width: 1200, height: 1200 },
   { name: "TypeScript", src: typescriptLogo, width: 450, height: 450 },
   { name: "Python", src: pythonLogo, width: 512, height: 512 },
   { name: "Java", src: javaLogo, width: 348, height: 348 },
   { name: "React", src: reactLogo, width: 533, height: 576 },
+  { name: "Vite", src: viteLogo, width: 3840, height: 3784 },
+  { name: "Tailwind CSS", src: tailwindLogo, width: 1200, height: 1200, scale: 1.3 },
   { name: "Laravel", src: laravelLogo, width: 547, height: 365 },
   { name: "FastAPI", src: fastapiLogo, width: 300, height: 300 },
+  { name: "PostgreSQL", src: postgresqlLogo, width: 3840, height: 3959 },
   { name: "Supabase", src: supabaseLogo, width: 512, height: 512 },
   { name: "Cloudflare", src: cloudflareLogo, width: 447, height: 447 },
   { name: "Visual Studio Code", src: vscodeLogo, width: 447, height: 447 },
@@ -65,48 +73,13 @@ export const contactLinks = [
 
 export const navLinks = [
   { label: "Profile", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
+  { label: "Work", href: "#work" }, // Experience and Projects tabs. #experience and #projects still work.
 ];
 
-// Each project: image.src (path or import) + image.alt, links = [{ label, href }].
-// `placeholder: true` shows the "Placeholder" badge; remove it once content is real.
-export const projects = [
-  {
-    placeholder: true,
-    title: "Project title",
-    description: "A short description of what this project does and the problem it solves.",
-    tags: ["Tech tag", "Tech tag", "Tech tag"],
-    image: { src: "", alt: "" },
-    links: [], // e.g. [{ label: "GitHub", href: "https://..." }, { label: "Live demo", href: "https://..." }]
-  },
-  {
-    placeholder: true,
-    title: "Project title",
-    description: "A short description of what this project does and the problem it solves.",
-    tags: ["Tech tag", "Tech tag"],
-    image: { src: "", alt: "" },
-    links: [],
-  },
-  {
-    placeholder: true,
-    title: "Project title",
-    description: "A short description of what this project does and the problem it solves.",
-    tags: ["Tech tag", "Tech tag"],
-    image: { src: "", alt: "" },
-    links: [],
-  },
-  {
-    placeholder: true,
-    title: "Project title",
-    description: "A short description of what this project does and the problem it solves.",
-    tags: ["Tech tag", "Tech tag", "Tech tag"],
-    image: { src: "", alt: "" },
-    links: [],
-  },
-];
-
-// Client engagements (Experience section), newest first. To add one: put its banner in
+// Personal and academic projects (Projects tab of Selected Work). Empty for now: the tab shows a blank
+// panel. Each project: { id, title, description, tags: [], image: { src, alt, width, height }, links: [{ label, href }] }.
+export const projects = [];
+// Client engagements (Experience tab of Selected Work), newest first. To add one: put its banner in
 // assets/Experience, import it above, and add an entry. `banner.width`/`height` are the file's
 // natural size; the card keeps that ratio. A `stack` name that matches a `techLogos` name shows its logo.
 export const experience = [

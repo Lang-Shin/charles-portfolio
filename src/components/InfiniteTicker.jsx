@@ -16,6 +16,9 @@ import { techLogos } from "../data/portfolioData";
  * moves: one sequence in a strip that scrolls by hand (it is focusable, so arrow keys work).
  */
 const REPEAT = 3;
+// The loop moves one group (REPEAT sequences) per cycle. Tying the duration to the number of logos keeps
+// the speed the same whenever logos are added: 60 s for the original 11.
+const SECONDS_PER_LOGO = 60 / 11;
 
 function Logo({ logo, decorative }) {
   return (
@@ -28,6 +31,7 @@ function Logo({ logo, decorative }) {
         decoding="async"
         draggable="false"
         className={`logo block h-9 w-auto max-w-none select-none sm:h-14 ${logo.invert ? "logo-invert" : ""}`}
+        style={logo.scale ? { scale: String(logo.scale) } : undefined}
       />
     </li>
   );
@@ -73,7 +77,11 @@ export default function InfiniteTicker() {
         </div>
       ) : (
         <div className="marquee-mask">
-          <div className="marquee-track flex w-max" data-paused={paused}>
+          <div
+            className="marquee-track flex w-max"
+            data-paused={paused}
+            style={{ animationDuration: `${(techLogos.length * SECONDS_PER_LOGO).toFixed(1)}s` }}
+          >
             <Group repeat={REPEAT} />
             <Group repeat={REPEAT} hidden />
           </div>

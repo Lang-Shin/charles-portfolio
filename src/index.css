@@ -781,3 +781,51 @@ html.cursor-down.cursor-hover .cursor-ring {
     animation: none;
   }
 }
+/* ---------- Selected Work heading ----------
+   The last word of the heading: white with a slow cyan sweep passing through it. The background moves,
+   the text box does not, so there is no layout change. Reduced motion: a still white-to-cyan fade. */
+.work-word {
+  display: inline-block;
+  padding-bottom: 0.1em; /* keeps the descenders inside the clipped background */
+  margin-bottom: -0.1em;
+  background-image: linear-gradient(100deg, #f4f4f5 0%, #f4f4f5 38%, #9eeaf3 46%, #61d9e9 50%, #9eeaf3 54%, #f4f4f5 62%, #f4f4f5 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: work-shine 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes work-shine {
+  0%,
+  18% {
+    background-position: 100% 0;
+  }
+  62%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+/* The asterisk beside the heading bobs and sways gently. Its hover turn and tilt live on a parent. */
+.symbol-float {
+  animation: symbol-float 4.6s ease-in-out infinite;
+}
+@keyframes symbol-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0.03em, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -0.07em, 0) rotate(6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-word {
+    animation: none;
+    background-image: linear-gradient(90deg, #f4f4f5 35%, #9eeaf3 100%);
+    background-size: 100% 100%;
+  }
+  .symbol-float {
+    animation: none;
+  }
+}

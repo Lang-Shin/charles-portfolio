@@ -7,8 +7,7 @@ import ParticleField from "./components/ParticleField";
 import Hero from "./components/Hero";
 import InfiniteTicker from "./components/InfiniteTicker";
 import Profile from "./components/Profile";
-import Projects from "./components/Projects";
-import Experience from "./components/Experience";
+import Work from "./components/Work";
 import Footer from "./components/Footer";
 
 const SESSION_KEY = "hello-intro-played";
@@ -63,8 +62,7 @@ export default function App() {
         <Hero ready={heroReady} />
         <InfiniteTicker />
         <Profile />
-        <Experience />
-        <Projects />
+        <Work />
       </main>
       <div inert={intro}>
         <Footer onReplay={replay} />

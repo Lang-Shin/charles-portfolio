@@ -64,8 +64,12 @@ export default function Cursor() {
       if (on && t.dataset.cursorScale) root.style.setProperty("--cursor-scale", t.dataset.cursorScale);
       else root.style.removeProperty("--cursor-scale");
     };
-    // A click can change what the pointer is over (the Menu button becomes Close): re-evaluate.
-    const onClick = (e) => requestAnimationFrame(() => onOver(e));
+    // A click can change what the pointer is over (the Menu button becomes Close, a banner opens its
+    // details over itself): re-evaluate whatever is under the pointer once the click has rendered.
+    const onClick = (e) =>
+      requestAnimationFrame(() =>
+        onOver({ target: (e.detail > 0 && document.elementFromPoint(e.clientX, e.clientY)) || e.target }),
+      ); // e.detail is 0 for keyboard clicks, which have no pointer position
     const onDown = () => root.classList.add("cursor-down");
     const onUp = () => root.classList.remove("cursor-down");
     const onLeave = () => {

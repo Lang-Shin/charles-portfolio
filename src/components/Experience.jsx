@@ -7,15 +7,14 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { Ambient, ScrollFade, Stage } from "./ScrollReveal";
 import { experience, techLogos } from "../data/portfolioData";
 
 /* ------------------------------------------------------------------ *
- *  Client engagements: a coverflow of project banners.
+ *  Client engagements (the Experience tab of Selected Work): a coverflow of project banners.
  *
  *  Layers, outermost first, each with one job so their transforms never fight:
- *   1. <ScrollFade>   scroll-linked opacity and lift. The header and the carousel are ONE group,
- *                     so the heading only fades out together with the banner, never before it.
+ *   1. Work.jsx       scroll-linked opacity and lift (<ScrollFade>, header and content as one
+ *                     group) and the tab switch fade
  *   2. slide wrapper  coverflow position: x, scale, rotateY, opacity, brightness
  *   3. <Banner>       cursor tilt and light, active slide only, off while the details are open
  *  Each banner carries its own details overlay (problem, solution, stack), opened by a click or
@@ -34,11 +33,6 @@ const OPEN_S = 0.6; // overlay fade in and content rise
 const CLOSE_S = 0.4; // overlay fade out (a little quicker than the way in)
 const STAGGER_S = 0.08; // between title row, problem, solution and stack
 const RISE_PX = 12;
-
-// Banner width: at most 900px, and never taller than the space left under the navbar and the
-// header (about 330px), so heading, description and the whole banner fit in one desktop view.
-// 1.777 is the banner's 1672:941 ratio. The 20rem floor keeps it usable on short landscape phones.
-const COLUMN = "w-full max-w-[min(900px,max(20rem,calc((100svh_-_330px)_*_1.777)))]";
 
 const LOGOS = new Map(techLogos.map((l) => [l.name, l]));
 const pad = (n) => String(n).padStart(2, "0");
@@ -176,8 +170,10 @@ function Details({ item, id, closeRef, onClose }) {
                       loading="lazy"
                       decoding="async"
                       className={`h-4 w-4 object-contain ${logo.invert ? "invert" : ""}`}
+                      style={logo.scale ? { scale: String(logo.scale) } : undefined}
                     />
                   ) : (
+                    // No local logo for this technology (shadcn/ui): a small accent mark keeps the row aligned.
                     <span className="h-1.5 w-1.5 rounded-full bg-accent/70" aria-hidden="true" />
                   )}
                   {name}
@@ -365,23 +361,43 @@ function Arrow({ dir, onClick, disabled }) {
   );
 }
 
-export default function Experience() {
+/** Counter and, with more than one engagement, previous and next buttons. Shown in the Selected Work header. */
+export function ExperienceControls({ index, go }) {
+  const count = experience.length;
+  const multi = count > 1;
+  if (!count) return null;
+  return (
+    <div className="flex items-center gap-4">
+      <p className="text-sm font-medium tabular-nums tracking-[0.08em] text-ink/70" aria-live={multi ? "polite" : undefined}>
+        <span className="text-ink">{pad(index + 1)}</span> / {pad(count)}
+      </p>
+      {multi && (
+        <div className="flex gap-2">
+          <Arrow dir={-1} onClick={() => go(index - 1)} disabled={index === 0} />
+          <Arrow dir={1} onClick={() => go(index + 1)} disabled={index === count - 1} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const experienceCount = experience.length;
+
+/**
+ * The coverflow of client engagements (Experience tab). `index` and `go` come from Selected Work, so
+ * the header controls, the keyboard, swipes and clicks on a neighbour all drive the same selection.
+ */
+export default function ExperienceShowcase({ index, go }) {
   const reduce = useReducedMotion();
   const items = experience;
   const count = items.length;
   const multi = count > 1;
-  const [index, setIndex] = useState(0);
-  const [openId, setOpenId] = useState(null); // one details overlay at a time, closed on every switch
+  // One details overlay at a time. It belongs to the slide that was selected when it opened, so any
+  // change of selection closes it without an effect.
+  const [open, setOpen] = useState(null); // { id, index }
+  const openId = open && open.index === index ? open.id : null;
+  const closeDetails = useCallback(() => setOpen(null), []);
   const swipe = useRef(null);
-
-  const go = useCallback(
-    (i) => {
-      setIndex(Math.max(0, Math.min(count - 1, i)));
-      setOpenId(null);
-    },
-    [count],
-  );
-  const closeDetails = useCallback(() => setOpenId(null), []);
 
   const onKeyDown = (e) => {
     if (e.target.closest?.("[data-details]")) return; // keys inside the details belong to the details
@@ -408,77 +424,44 @@ export default function Experience() {
   if (!count) return null;
 
   return (
-    <section id="experience" className="relative isolate overflow-x-clip px-5 py-24 sm:px-10 md:py-28 lg:px-16">
-      <Ambient tone="experience" />
-      <ScrollFade lift stages className={`mx-auto ${COLUMN}`}>
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 md:mb-10">
-          <div>
-            <Stage as="p" n={1} className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_1px_rgba(97,217,233,0.6)]" aria-hidden="true" />
-              Experience
-            </Stage>
-            <Stage as="h2" n={2} className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-6xl">
-              Client engagements.
-            </Stage>
-            <Stage as="p" n={3} className="mt-4 max-w-md leading-[1.7] text-muted">
-              Real business challenges. Practical digital solutions.
-            </Stage>
-          </div>
-          <Stage n={3} className="flex items-center gap-4">
-            <p className="text-sm font-medium tabular-nums tracking-[0.08em] text-ink/70" aria-live={multi ? "polite" : undefined}>
-              <span className="text-ink">{pad(index + 1)}</span> / {pad(count)}
-            </p>
-            {multi && (
-              <div className="flex gap-2">
-                <Arrow dir={-1} onClick={() => go(index - 1)} disabled={index === 0} />
-                <Arrow dir={1} onClick={() => go(index + 1)} disabled={index === count - 1} />
-              </div>
-            )}
-          </Stage>
-        </header>
-
-        <Stage n={4}>
-          <div
-            role={multi ? "region" : undefined}
-            aria-roledescription={multi ? "carousel" : undefined}
-            aria-label={multi ? "Client engagements" : undefined}
-            tabIndex={multi ? 0 : undefined}
-            onKeyDown={multi ? onKeyDown : undefined}
-            onPointerDown={multi ? onPointerDown : undefined}
-            onPointerUp={multi ? onPointerUp : undefined}
-            onPointerCancel={() => (swipe.current = null)}
-            className="relative rounded-[1.75rem] [perspective:1800px] [touch-action:pan-y] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    <div
+      role={multi ? "region" : undefined}
+      aria-roledescription={multi ? "carousel" : undefined}
+      aria-label={multi ? "Client engagements" : undefined}
+      tabIndex={multi ? 0 : undefined}
+      onKeyDown={multi ? onKeyDown : undefined}
+      onPointerDown={multi ? onPointerDown : undefined}
+      onPointerUp={multi ? onPointerUp : undefined}
+      onPointerCancel={() => (swipe.current = null)}
+      className="relative rounded-[1.75rem] [perspective:1800px] [touch-action:pan-y] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    >
+      {items.map((item, i) => {
+        const offset = i - index;
+        const isActive = offset === 0;
+        const near = Math.abs(offset) === 1;
+        return (
+          <motion.div
+            key={item.id}
+            initial={false}
+            animate={pose(offset)}
+            transition={reduce ? { duration: 0 } : SLIDE_SPRING}
+            aria-hidden={isActive ? undefined : true}
+            data-cursor={near ? (offset < 0 ? "Prev" : "Next") : undefined}
+            onClick={near ? () => go(i) : undefined}
+            className={isActive ? "relative" : `absolute inset-x-0 top-0 ${near ? "" : "pointer-events-none"}`}
+            style={{ zIndex: 30 - Math.abs(offset) * 10 }}
           >
-            {items.map((item, i) => {
-              const offset = i - index;
-              const isActive = offset === 0;
-              const near = Math.abs(offset) === 1;
-              return (
-                <motion.div
-                  key={item.id}
-                  initial={false}
-                  animate={pose(offset)}
-                  transition={reduce ? { duration: 0 } : SLIDE_SPRING}
-                  aria-hidden={isActive ? undefined : true}
-                  data-cursor={near ? (offset < 0 ? "Prev" : "Next") : undefined}
-                  onClick={near ? () => go(i) : undefined}
-                  className={isActive ? "relative" : `absolute inset-x-0 top-0 ${near ? "" : "pointer-events-none"}`}
-                  style={{ zIndex: 30 - Math.abs(offset) * 10 }}
-                >
-                  <Banner
-                    item={item}
-                    active={isActive}
-                    eager={Math.abs(offset) <= 1}
-                    open={openId === item.id}
-                    onOpen={() => setOpenId(item.id)}
-                    onClose={closeDetails}
-                  />
-                </motion.div>
-              );
-            })}
-          </div>
-        </Stage>
-      </ScrollFade>
-    </section>
+            <Banner
+              item={item}
+              active={isActive}
+              eager={Math.abs(offset) <= 1}
+              open={openId === item.id}
+              onOpen={() => setOpen({ id: item.id, index: i })}
+              onClose={closeDetails}
+            />
+          </motion.div>
+        );
+      })}
+    </div>
   );
 }
