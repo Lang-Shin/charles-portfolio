@@ -829,3 +829,41 @@ html.cursor-down.cursor-hover .cursor-ring {
     animation: none;
   }
 }
+
+/* Project details illustrations (Experience.jsx): a slow float and twinkling sparkles. */
+.doodle-float {
+  animation: doodle-float 5.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes doodle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1.2deg);
+  }
+}
+.doodle-twinkle {
+  animation: doodle-twinkle 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes doodle-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doodle-float,
+  .doodle-twinkle {
+    animation: none;
+  }
+}
