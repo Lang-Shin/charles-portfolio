@@ -98,8 +98,10 @@ export const experience = [
       height: 941,
       alt: "Halili PMS banner: the property dashboard on a laptop and the tenant portal on a phone, beside the system's features: tenant, room, billing and payment management, digital receipts, reports and notifications.",
     },
+    problemTitle: "Too much paperwork",
     problem:
       "Halili Boarding House relied on handwritten records to manage tenants, room occupancy, rental payments and utility bills. Keeping track of what each tenant owed, and keeping the records organized, took a lot of time.",
+    solutionTitle: "Everything in one place",
     solution:
       "A custom property management system, built and deployed to production. It brings tenant management, room occupancy, rental billing, utility calculations, payment recording, digital receipts and financial reporting into one place.",
     stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "PostgreSQL", "shadcn/ui"],

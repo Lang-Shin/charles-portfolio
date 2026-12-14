@@ -48,15 +48,17 @@ const EASE = [0.22, 1, 0.36, 1];
 // Damping ratio = damping / (2 * sqrt(stiffness * mass)); all just above 1, so nothing overshoots.
 const TAB_SPRING = { type: "spring", stiffness: 380, damping: 40, mass: 0.9 }; // ratio 1.08, active pill slide
 const POINTER_SPRING = { stiffness: 120, damping: 22, mass: 0.9 }; // ratio 1.06, heading parallax and tilt
-const PANEL_IN_S = 0.45;
+const PANEL_IN_S = 0.7;
 const PANEL_OUT_S = 0.25;
 const TEXT_IN_S = 0.4;
 const TEXT_OUT_S = 0.22;
 
-// Content width: at most 900px, and never taller than the space left under the navbar and the header
-// (about 360px with the tab row), so heading, tabs and the whole banner fit in one desktop view.
+// The header follows the page grid (88rem, like Profile and the footer). The banner has its own centred
+// column: at most 1080px, and never taller than the viewport minus about 250px (navbar and breathing room),
+// so the whole banner fits in one desktop view once it is scrolled to.
 // 1.777 is the Halili banner's 1672:941 ratio. The 20rem floor keeps it usable on short landscape phones.
-const COLUMN = "w-full max-w-[min(900px,max(20rem,calc((100svh_-_360px)_*_1.777)))]";
+const PAGE = "mx-auto w-full max-w-[88rem]";
+const COLUMN = "mx-auto w-full max-w-[min(1080px,max(20rem,calc((100svh_-_250px)_*_1.777)))]";
 
 const tabFromHash = () => {
   if (typeof window === "undefined") return null;
@@ -345,7 +347,8 @@ export default function Work() {
         exit: { opacity: 0, transition: { duration: 0.1 } },
       }
     : {
-        initial: { opacity: 0, y: 16 },
+        // The incoming tab rises into place (a short upward reveal); the project details stay closed.
+        initial: { opacity: 0, y: 28 },
         animate: { opacity: 1, y: 0, transition: { duration: PANEL_IN_S, ease: EASE, delay: 0.08 } },
         exit: { opacity: 0, y: -10, transition: { duration: PANEL_OUT_S, ease: EASE } },
       };
@@ -359,7 +362,7 @@ export default function Work() {
       className="relative isolate overflow-x-clip px-5 py-24 sm:px-10 md:py-28 lg:px-16"
     >
       <Ambient tone="experience" />
-      <ScrollFade lift stages className={`mx-auto ${COLUMN}`}>
+      <ScrollFade lift stages className={PAGE}>
         <header className="mb-6 md:mb-8">
           <Stage as="p" n={1} className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_1px_rgba(97,217,233,0.6)]" aria-hidden="true" />
@@ -391,7 +394,7 @@ export default function Work() {
 
         <Stage n={4}>
           {/* Both panels share one grid cell during the switch, so the outgoing one never collapses the height. */}
-          <div className="grid">
+          <div className={`grid ${COLUMN}`}>
             <AnimatePresence initial={false}>
               <motion.div
                 key={tab}
