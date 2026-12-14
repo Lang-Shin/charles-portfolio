@@ -3,6 +3,7 @@ import {
   AnimatePresence,
   motion,
   useMotionTemplate,
+  useIsPresent,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -27,12 +28,23 @@ const SLIDE_SPRING = { type: "spring", stiffness: 170, damping: 26, mass: 0.9 };
 const TILT_SPRING = { stiffness: 150, damping: 22, mass: 0.7 }; // ratio 1.07
 const SWIPE_PX = 48;
 
-// Details overlay timing.
-const EASE = [0.22, 1, 0.36, 1];
-const OPEN_S = 0.6; // overlay fade in and content rise
-const CLOSE_S = 0.4; // overlay fade out (a little quicker than the way in)
-const STAGGER_S = 0.08; // between title row, problem, solution and stack
-const RISE_PX = 12;
+// Details overlay timing (seconds). See <Details> for the sequence.
+const EASE = [0.22, 1, 0.36, 1]; // opening: quick start, long soft landing
+// Closing: ease-in-out. With the opening curve most of a fade-out would happen in its first 0.2 s.
+const CLOSE_EASE = [0.45, 0, 0.55, 1];
+const BANNER_IN_S = 0.8; // banner darkens, blurs and scales to 1.025
+const BANNER_OUT_S = 0.65; // and returns
+const GLASS_IN_S = 0.7; // glass layer opacity 0 -> 1
+const GLASS_OUT_S = 0.6;
+const CONTENT_IN_S = 0.8; // content block rises RISE_PX to rest
+const CONTENT_OUT_S = 0.35; // content groups fade out first when closing
+const GROUP_FIRST_S = 0.12; // first group starts here...
+const GROUP_STAGGER_S = 0.08; // ...and each next one this much later
+const GROUP_IN_S = 0.6;
+const RISE_PX = 16;
+const OPEN_SCALE = 1.025;
+const OPEN_FILTER = "blur(14px) brightness(0.55) saturate(0.9)";
+const REST_FILTER = "blur(0px) brightness(1) saturate(1)";
 
 const LOGOS = new Map(techLogos.map((l) => [l.name, l]));
 const pad = (n) => String(n).padStart(2, "0");
@@ -70,30 +82,84 @@ function TouchHint() {
 }
 
 const SectionLabel = ({ n, children }) => (
-  <h4 className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-ink/60">
+  <h4 className="text-[0.66rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/60">
     {n && <span className="text-accent">{n}</span>}
     {n && " / "}
     {children}
   </h4>
 );
 
+// One technology badge. Every badge is the same height with the same 14px icon slot, so the row lines up
+// whether or not the technology has a local logo (shadcn/ui has none; it gets a small accent mark).
+function TechBadge({ name }) {
+  const logo = LOGOS.get(name);
+  return (
+    <li className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-ink/[0.05] pl-2 pr-2.5 text-[0.75rem] leading-none text-ink/85">
+      <span className="grid h-3.5 w-3.5 shrink-0 place-items-center" aria-hidden="true">
+        {logo ? (
+          <img
+            src={logo.src}
+            alt=""
+            width={logo.width}
+            height={logo.height}
+            loading="lazy"
+            decoding="async"
+            className={`h-3.5 w-3.5 object-contain ${logo.invert ? "invert" : ""}`}
+            style={logo.scale ? { scale: String(logo.scale) } : undefined}
+          />
+        ) : (
+          <span className="h-1.5 w-1.5 rounded-full bg-accent/70" />
+        )}
+      </span>
+      {name}
+    </li>
+  );
+}
+
 /**
- * The details overlay. Same box as the banner card, a dark glass layer over the dimmed, blurred
- * image. The content rises 12px while the overlay fades in, and its four blocks follow in order.
- * It scrolls inside itself when the card is too short (phones).
+ * The details overlay: same box as the banner card, a dark translucent glass layer over the darkened,
+ * blurred banner (the blur is on the image, see <Banner>, so it ramps up smoothly instead of popping).
+ *
+ * Opening (about 0.88 s, every step overlapping the next):
+ *   0.00 s  glass layer fades in (0.70 s) while the banner darkens, blurs and scales (Banner, 0.80 s)
+ *   0.05 s  the content block rises 16px to rest (0.80 s)
+ *   0.12 s  title and client     0.20 s  problem and solution     0.28 s  technology stack (0.60 s each)
+ * Closing (0.65 s, ease-in-out): content fades in 0.35 s while the glass fades in 0.60 s and the banner
+ * returns in 0.65 s. A closing overlay no longer catches clicks, so a quick re-open simply reverses it.
+ *
+ * Text size and padding follow the card width (container queries), so the whole content fits inside
+ * the banner on desktop. On phones it scrolls inside the card and the close button stays put.
  */
 function Details({ item, id, closeRef, onClose }) {
   const reduce = useReducedMotion();
+  const present = useIsPresent();
   const [scrolled, setScrolled] = useState(false);
-  const rise = reduce ? 0 : RISE_PX;
-  const content = {
-    hidden: { y: rise },
-    show: { y: 0, transition: { duration: OPEN_S, ease: EASE, staggerChildren: reduce ? 0 : STAGGER_S, delayChildren: reduce ? 0 : 0.1 } },
-  };
-  const block = {
-    hidden: { opacity: 0, y: reduce ? 0 : 8 },
-    show: { opacity: 1, y: 0, transition: { duration: reduce ? 0.2 : 0.5, ease: EASE } },
-  };
+
+  const root = reduce
+    ? {
+        hidden: { opacity: 0 },
+        show: { opacity: 1, transition: { duration: 0.2 } },
+        exit: { opacity: 0, transition: { duration: 0.15 } },
+      }
+    : {
+        hidden: { opacity: 0 },
+        show: { opacity: 1, transition: { duration: GLASS_IN_S, ease: EASE } },
+        exit: { opacity: 0, transition: { duration: GLASS_OUT_S, ease: CLOSE_EASE } },
+      };
+  const content = reduce
+    ? { hidden: {}, show: {}, exit: {} }
+    : {
+        hidden: { y: RISE_PX },
+        show: { y: 0, transition: { duration: CONTENT_IN_S, ease: EASE, delay: 0.05, delayChildren: GROUP_FIRST_S, staggerChildren: GROUP_STAGGER_S } },
+        exit: { y: 0 },
+      };
+  const group = reduce
+    ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.2 } }, exit: { opacity: 0, transition: { duration: 0.1 } } }
+    : {
+        hidden: { opacity: 0, y: 10 },
+        show: { opacity: 1, y: 0, transition: { duration: GROUP_IN_S, ease: EASE } },
+        exit: { opacity: 0, transition: { duration: CONTENT_OUT_S, ease: CLOSE_EASE } },
+      };
 
   return (
     <motion.div
@@ -101,104 +167,85 @@ function Details({ item, id, closeRef, onClose }) {
       data-details=""
       role="region"
       aria-label={`${item.name} project details`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1, transition: { duration: reduce ? 0.2 : OPEN_S, ease: EASE } }}
-      exit={{ opacity: 0, transition: { duration: reduce ? 0.15 : CLOSE_S, ease: EASE } }}
-      className="absolute inset-0 z-20 border border-ink/10 bg-[rgba(5,6,9,0.6)] [border-radius:inherit] backdrop-blur-md"
+      variants={root}
+      initial="hidden"
+      animate="show"
+      exit="exit"
+      // While it fades out it lets clicks through to the banner underneath.
+      style={{ pointerEvents: present ? "auto" : "none" }}
+      className="@container absolute inset-0 z-20 border border-white/[0.09] bg-[rgba(4,5,8,0.58)] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] [border-radius:inherit]"
     >
-      {/* The close button sits on the non-scrolling layer, so it stays in reach while the content scrolls. */}
+      {/* The close button sits on the non-scrolling layer, centred on the title line, so it stays in reach
+          while the content scrolls. Its hit area is 44px; the visible circle is 36px. */}
       <button
         ref={closeRef}
         type="button"
         onClick={onClose}
         aria-label="Close project details"
         data-cursor="Close"
-        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-canvas/70 text-ink/85 backdrop-blur-md transition-colors duration-300 hover:border-accent/50 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:right-5 sm:top-5"
+        className="absolute right-3.5 top-3.5 z-10 grid h-9 w-9 place-items-center rounded-full border border-ink/15 bg-canvas/70 text-ink/85 transition-colors duration-300 before:absolute before:-inset-1 before:content-[''] hover:border-accent/50 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent @[50rem]:right-[1.375rem] @[50rem]:top-[1.375rem]"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
-      {/* Once scrolled, the top edge fades out so text passes softly under the close button. */}
+      {/* Once scrolled (phones), the top edge fades out so text passes softly under the close button. */}
       <div
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
-        className={`h-full overflow-y-auto overscroll-contain [border-radius:inherit] [scrollbar-width:thin] ${scrolled ? "[mask-image:linear-gradient(to_bottom,transparent_0.5rem,#000_4.25rem)]" : ""}`}
+        className={`h-full overflow-y-auto overscroll-contain [border-radius:inherit] [scrollbar-width:thin] ${scrolled ? "[mask-image:linear-gradient(to_bottom,transparent_0.5rem,#000_4rem)]" : ""}`}
       >
-      <motion.div variants={content} initial="hidden" animate="show" className="flex min-h-full flex-col gap-5 p-5 sm:gap-6 sm:p-7 lg:p-8">
-        <motion.div variants={block} className="pr-12 sm:pr-14">
-          <div>
-            <p className="text-xl font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-2xl">{item.name}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p className="text-sm text-muted">
-                Client <span className="ml-1.5 font-medium text-ink">{item.client}</span>
+        <motion.div variants={content} className="flex min-h-full flex-col gap-4 p-5 @[50rem]:gap-5 @[50rem]:p-7">
+          {/* 1. Title, client and status */}
+          <motion.div variants={group} className="pr-12">
+            <p className="text-lg font-semibold leading-[1.25] tracking-[-0.02em] text-ink @[50rem]:text-xl">{item.name}</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <p className="text-[0.8125rem] text-muted">
+                Client <span className="ml-1 font-medium text-ink">{item.client}</span>
               </p>
-              <p className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/[0.07] px-3 py-1 text-xs font-medium text-accent">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_1px_rgba(97,217,233,0.6)]" aria-hidden="true" />
+              <p className="inline-flex h-6 items-center gap-1.5 rounded-full border border-accent/25 bg-accent/[0.07] px-2.5 text-[0.7rem] font-medium leading-none text-accent">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                 {item.status}
               </p>
             </div>
-          </div>
-        </motion.div>
-
-        <div className="grid gap-5 md:grid-cols-2 md:gap-8">
-          <motion.div variants={block}>
-            <SectionLabel n="01">Problem</SectionLabel>
-            <p className="mt-2.5 max-w-[60ch] text-sm leading-[1.65] text-ink/85 lg:text-[0.95rem]">{item.problem}</p>
           </motion.div>
-          <motion.div variants={block}>
-            <SectionLabel n="02">Solution</SectionLabel>
-            <p className="mt-2.5 max-w-[60ch] text-sm leading-[1.65] text-ink/85 lg:text-[0.95rem]">{item.solution}</p>
-          </motion.div>
-        </div>
 
-        <motion.div variants={block} className="mt-auto border-t border-ink/10 pt-4">
-          <SectionLabel>Technology stack</SectionLabel>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {item.stack.map((name) => {
-              const logo = LOGOS.get(name);
-              return (
-                <li
-                  key={name}
-                  className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-ink/[0.05] px-3 py-1.5 text-[0.8rem] text-ink/85"
-                >
-                  {logo ? (
-                    <img
-                      src={logo.src}
-                      alt=""
-                      width={logo.width}
-                      height={logo.height}
-                      loading="lazy"
-                      decoding="async"
-                      className={`h-4 w-4 object-contain ${logo.invert ? "invert" : ""}`}
-                      style={logo.scale ? { scale: String(logo.scale) } : undefined}
-                    />
-                  ) : (
-                    // No local logo for this technology (shadcn/ui): a small accent mark keeps the row aligned.
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent/70" aria-hidden="true" />
-                  )}
-                  {name}
-                </li>
-              );
-            })}
-          </ul>
+          {/* 2. Problem and solution: two equal columns from 768px, headings on one line. Any spare height
+              is shared evenly above and below, so a tall card has no empty band. */}
+          <motion.div variants={group} className="my-auto grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6 @[50rem]:gap-8">
+            <div>
+              <SectionLabel n="01">Problem</SectionLabel>
+              <p className="mt-2 text-[0.8125rem] leading-[1.55] text-ink/85 @[50rem]:text-[0.875rem] @[50rem]:leading-[1.6]">{item.problem}</p>
+            </div>
+            <div>
+              <SectionLabel n="02">Solution</SectionLabel>
+              <p className="mt-2 text-[0.8125rem] leading-[1.55] text-ink/85 @[50rem]:text-[0.875rem] @[50rem]:leading-[1.6]">{item.solution}</p>
+            </div>
+          </motion.div>
+
+          {/* 3. Technology stack, under a divider, at the bottom of the card */}
+          <motion.div variants={group} className="border-t border-ink/10 pt-3 @[50rem]:pt-4">
+            <SectionLabel>Technology stack</SectionLabel>
+            <ul className="mt-2.5 flex flex-wrap gap-1.5">
+              {item.stack.map((name) => (
+                <TechBadge key={name} name={name} />
+              ))}
+            </ul>
+          </motion.div>
         </motion.div>
-      </motion.div>
       </div>
     </motion.div>
   );
 }
-
 /**
  * The banner card. The whole card is one button that opens the details. While it is the selected
- * slide, closed, and the pointer is a mouse, it leans up to 4 degrees toward the cursor, a soft
- * light follows the cursor and the image zooms in slightly. The cursor shows "View".
+ * slide, closed, and the pointer is a mouse, it leans up to 4 degrees toward the cursor and a soft
+ * light follows the cursor. The cursor shows "View".
  */
 function Banner({ item, active, eager, open, onOpen, onClose }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
-  const [hover, setHover] = useState(false);
   const rx = useSpring(0, TILT_SPRING);
   const ry = useSpring(0, TILT_SPRING);
   const mx = useMotionValue(50);
@@ -251,21 +298,17 @@ function Banner({ item, active, eager, open, onOpen, onClose }) {
     my.set(y * 100);
     glow.set(1);
   };
-  const onEnter = (e) => {
-    if (e.pointerType === "mouse") setHover(true);
-  };
-  const onLeave = () => {
-    setHover(false);
-    rest();
-  };
+  const onLeave = rest;
 
-  const fade = { duration: reduce ? 0.2 : open ? OPEN_S : CLOSE_S, ease: EASE };
-  const zoom = reduce ? 1 : open ? 1.05 : hover && tilt ? 1.025 : 1;
+  const fade = { duration: reduce ? 0.2 : open ? GLASS_IN_S : GLASS_OUT_S, ease: open ? EASE : CLOSE_EASE };
+  // Open scales 1 -> 1.025 (it also keeps the blurred edges inside the card). Hover tilts but does not zoom,
+  // so the opening zoom always starts from 1.
+  const zoom = reduce ? 1 : open ? OPEN_SCALE : 1;
+  const imageTransition = { duration: reduce ? 0.2 : open ? BANNER_IN_S : BANNER_OUT_S, ease: open ? EASE : CLOSE_EASE };
 
   return (
     <motion.div
       ref={ref}
-      onPointerEnter={onEnter}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformPerspective: 1400 }}
@@ -284,9 +327,9 @@ function Banner({ item, active, eager, open, onOpen, onClose }) {
             initial={false}
             animate={{
               scale: zoom,
-              filter: open ? "blur(6px) brightness(0.42) saturate(0.85)" : "blur(0px) brightness(1) saturate(1)",
+              filter: open ? OPEN_FILTER : REST_FILTER,
             }}
-            transition={{ duration: reduce ? 0.2 : hover && !open ? 0.8 : fade.duration, ease: EASE }}
+            transition={imageTransition}
             className="absolute inset-0 h-full w-full object-contain"
           />
           <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: sheen, opacity: glow }} />
