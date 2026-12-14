@@ -269,7 +269,7 @@ function StoryPanel({ label, title, tone, art, artAt, reduce, children }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
           <Eyebrow>{label}</Eyebrow>
-          <h4 className="mt-2.5 text-[1.0625rem] font-semibold leading-tight tracking-[-0.015em] text-ink @[56rem]:mt-3 @[56rem]:text-[1.375rem] @[64rem]:text-[1.5rem]">
+          <h4 className="mt-2.5 text-balance font-pixel text-[1rem] font-normal leading-[1.15] text-ink @[56rem]:mt-3 @[56rem]:text-[1.25rem] @[64rem]:text-[1.375rem]">
             {title}
           </h4>
         </div>
@@ -369,17 +369,16 @@ function Details({ item, id, closeRef, onClose }) {
         <div className="flex min-h-full flex-col gap-3 p-4 @[48rem]:p-5 @[56rem]:gap-3.5 @[56rem]:p-6 @[64rem]:gap-[1.125rem] @[64rem]:p-7">
           {/* Label and title */}
           <motion.div data-g="" variants={group} custom={AT.title} className="pr-12">
-            <p data-title="" className="text-[1.625rem] font-bold leading-none tracking-[-0.035em] text-ink @[48rem]:text-[2rem] @[64rem]:text-[2.75rem]">
+            <p data-title="" className="font-pixel text-[1.75rem] font-normal leading-none text-ink @[48rem]:text-[2.25rem] @[64rem]:text-[3rem]">
               {name}
               <span className="text-accent">.</span>
             </p>
           </motion.div>
 
-          {/* Client, role, year and status */}
+          {/* Role, year and status */}
           <motion.div data-g="" variants={group} custom={AT.meta} className="-mt-0.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.75rem] @[56rem]:text-[0.8125rem]">
             <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1.5">
               {[
-                ["Client", item.client],
                 ["Role", item.role],
                 ["Year", item.year],
               ].map(([k, v]) => (
