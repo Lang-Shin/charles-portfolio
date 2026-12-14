@@ -48,7 +48,7 @@ const EASE = [0.22, 1, 0.36, 1];
 // Damping ratio = damping / (2 * sqrt(stiffness * mass)); all just above 1, so nothing overshoots.
 const TAB_SPRING = { type: "spring", stiffness: 380, damping: 40, mass: 0.9 }; // ratio 1.08, active pill slide
 const POINTER_SPRING = { stiffness: 120, damping: 22, mass: 0.9 }; // ratio 1.06, heading parallax and tilt
-const PANEL_IN_S = 0.45;
+const PANEL_IN_S = 0.7;
 const PANEL_OUT_S = 0.25;
 const TEXT_IN_S = 0.4;
 const TEXT_OUT_S = 0.22;
@@ -345,7 +345,8 @@ export default function Work() {
         exit: { opacity: 0, transition: { duration: 0.1 } },
       }
     : {
-        initial: { opacity: 0, y: 16 },
+        // The incoming tab rises into place (a short upward reveal); the case study stays closed.
+        initial: { opacity: 0, y: 28 },
         animate: { opacity: 1, y: 0, transition: { duration: PANEL_IN_S, ease: EASE, delay: 0.08 } },
         exit: { opacity: 0, y: -10, transition: { duration: PANEL_OUT_S, ease: EASE } },
       };
