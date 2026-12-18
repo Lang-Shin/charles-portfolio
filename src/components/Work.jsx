@@ -107,7 +107,7 @@ function WorkTabs({ tab, onChange }) {
               onKeyDown={(e) => onKeyDown(e, i)}
               // The custom cursor's disc is larger than a tab and would hide it; use the native pointer here.
               data-native-cursor=""
-              className={`group relative h-9 cursor-pointer rounded-full px-4 text-sm font-medium [touch-action:manipulation] transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-5 ${
+              className={`group relative h-9 cursor-pointer rounded-full px-4 before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] text-sm font-medium [touch-action:manipulation] transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-5 ${
                 on ? "text-ink" : "text-ink/55 hover:text-ink/90"
               }`}
             >
@@ -231,7 +231,7 @@ function WorkHeading({ tab }) {
       id="work-heading"
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className="text-[clamp(2rem,9vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl"
+      className="text-[clamp(1.75rem,calc((100vw_-_2.5rem)/9.8),2.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[clamp(3rem,calc((100vw_-_5rem)/9.8),3.75rem)]"
     >
       {/* Parallax layer for the words */}
       <motion.span className="inline-block align-top" style={reduce ? undefined : { x: textX, y: textY }}>

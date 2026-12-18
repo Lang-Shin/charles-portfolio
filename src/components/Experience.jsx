@@ -112,7 +112,7 @@ const FADE = {
 
 // Section label, e.g. "( PROBLEM )": small monospace caps in muted light gray.
 const Eyebrow = ({ as: Tag = "p", className = "", children }) => (
-  <Tag className={`whitespace-nowrap font-mono text-[0.6875rem] font-medium uppercase leading-none tracking-[0.12em] text-[#B4BEC9] @[56rem]:text-[0.75rem] ${className}`}>{children}</Tag>
+  <Tag className={`whitespace-nowrap font-mono text-[0.6875rem] font-medium uppercase leading-none tracking-[0.12em] text-[#B4BEC9] @[60rem]:text-[0.75rem] ${className}`}>{children}</Tag>
 );
 
 // Four-point sparkle, centred on (x, y) with radius r.
@@ -263,21 +263,21 @@ function StoryPanel({ label, title, tone, art, artAt, reduce, children }) {
   return (
     <div
       data-panel=""
-      className="relative flex flex-col overflow-hidden rounded-2xl border p-4 @[56rem]:p-5 @[64rem]:p-6"
+      className="relative flex flex-col overflow-hidden rounded-2xl border p-4 @[60rem]:p-5 @[64rem]:p-6"
       style={{ background: t.background, borderColor: t.border }}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
           <Eyebrow>{label}</Eyebrow>
-          <h4 className="mt-2.5 text-balance font-pixel text-[1rem] font-normal leading-[1.15] text-ink @[56rem]:mt-3 @[56rem]:text-[1.25rem] @[64rem]:text-[1.375rem]">
+          <h4 className="mt-2.5 text-balance font-pixel text-[1rem] font-normal leading-[1.15] text-ink @[60rem]:mt-3 @[60rem]:text-[1.25rem] @[64rem]:text-[1.375rem]">
             {title}
           </h4>
         </div>
-        <motion.div variants={reduce ? FADE : POP} custom={artAt} data-art="" className="-mr-1 -mt-1 w-[4.5rem] shrink-0 @[48rem]:w-[6rem] @[56rem]:w-[8rem] @[64rem]:w-[9.5rem]">
+        <motion.div variants={reduce ? FADE : POP} custom={artAt} data-art="" className="-mr-1 -mt-1 w-[4.5rem] shrink-0 @[48rem]:w-[6rem] @[60rem]:w-[8rem] @[64rem]:w-[9.5rem]">
           {art}
         </motion.div>
       </div>
-      <p className="mt-2 text-[0.8125rem] leading-[1.6] text-[#B4BEC9] @[48rem]:mt-2.5 @[56rem]:mt-3 @[56rem]:text-[1rem] @[56rem]:leading-[1.7]">
+      <p className="mt-2 text-[0.8125rem] leading-[1.6] text-[#B4BEC9] @[48rem]:mt-2.5 @[60rem]:mt-3 @[60rem]:text-[1rem] @[60rem]:leading-[1.7]">
         {children}
       </p>
     </div>
@@ -354,7 +354,7 @@ function Details({ item, id, closeRef, onClose }) {
         onClick={onClose}
         aria-label="Close project details"
         data-cursor="Close"
-        className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-white/[0.12] text-ink/85 transition-colors duration-300 before:absolute before:-inset-1 before:content-[''] hover:border-accent/50 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent @[48rem]:right-4 @[48rem]:top-4 @[56rem]:right-5 @[56rem]:top-5 @[64rem]:right-6 @[64rem]:top-6"
+        className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-white/[0.12] text-ink/85 transition-colors duration-300 before:absolute before:-inset-1 before:content-[''] hover:border-accent/50 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent @[48rem]:right-4 @[48rem]:top-4 @[60rem]:right-5 @[60rem]:top-5 @[64rem]:right-6 @[64rem]:top-6"
         style={{ backgroundColor: C.tile }}
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -366,7 +366,7 @@ function Details({ item, id, closeRef, onClose }) {
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
         className={`h-full overflow-y-auto overscroll-contain [border-radius:inherit] [scrollbar-width:thin] ${scrolled ? "[mask-image:linear-gradient(to_bottom,transparent_0.5rem,#000_4rem)]" : ""}`}
       >
-        <div className="flex min-h-full flex-col gap-3 p-4 @[48rem]:p-5 @[56rem]:gap-3.5 @[56rem]:p-6 @[64rem]:gap-[1.125rem] @[64rem]:p-7">
+        <div className="flex min-h-full flex-col gap-3 p-4 @[48rem]:p-5 @[60rem]:gap-3.5 @[60rem]:p-6 @[64rem]:gap-[1.125rem] @[64rem]:p-7">
           {/* Label and title */}
           <motion.div data-g="" variants={group} custom={AT.title} className="pr-12">
             <p data-title="" className="font-pixel text-[1.75rem] font-normal leading-none text-ink @[48rem]:text-[2.25rem] @[64rem]:text-[3rem]">
@@ -376,7 +376,7 @@ function Details({ item, id, closeRef, onClose }) {
           </motion.div>
 
           {/* Role, year and status */}
-          <motion.div data-g="" variants={group} custom={AT.meta} className="-mt-0.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.75rem] @[56rem]:text-[0.8125rem]">
+          <motion.div data-g="" variants={group} custom={AT.meta} className="-mt-0.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.75rem] @[60rem]:text-[0.8125rem]">
             <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1.5">
               {[
                 ["Role", item.role],
@@ -419,14 +419,14 @@ function Details({ item, id, closeRef, onClose }) {
             data-g=""
             variants={group}
             custom={AT.stack}
-            className="rounded-2xl border border-white/[0.06] p-3 @[56rem]:px-4 @[56rem]:py-3.5"
+            className="rounded-2xl border border-white/[0.06] p-3 @[60rem]:px-4 @[60rem]:py-3.5"
             style={{ backgroundColor: C.tech }}
           >
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
               <Eyebrow as="h4" className="shrink-0">
                 ( TECHNOLOGY STACK )
               </Eyebrow>
-              <ul className="flex flex-wrap gap-1.5 @[56rem]:gap-2">
+              <ul className="flex flex-wrap gap-1.5 @[60rem]:gap-2">
                 {item.stack.map((t) => (
                   <TechTile key={t} name={t} />
                 ))}

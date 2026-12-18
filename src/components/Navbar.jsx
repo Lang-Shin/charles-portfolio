@@ -126,7 +126,7 @@ export default function Navbar() {
           aria-controls="site-menu"
           data-cursor="Menu"
           {...(open ? { "data-native-cursor": "" } : {})}
-          className={`menu-toggle pointer-events-auto group flex items-center gap-3 px-3 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${open ? "text-ink hover:text-accent focus-visible:text-accent" : "text-ink"}`}
+          className={`menu-toggle pointer-events-auto group relative flex items-center gap-3 px-3 py-2 before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[''] text-[0.8rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${open ? "text-ink hover:text-accent focus-visible:text-accent" : "text-ink"}`}
         >
           <span className="menu-toggle-label relative block h-[1.1em] overflow-hidden">
             <span className={`block transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${open ? "-translate-y-full" : ""}`}>Menu</span>

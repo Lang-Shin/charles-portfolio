@@ -100,7 +100,7 @@ export default function Hero({ ready }) {
               {...after(0.75)}
               href="#about"
               aria-label="Scroll to profile"
-              className="group flex shrink-0 items-center gap-3 self-start text-xs font-medium tracking-[0.18em] text-muted transition-colors hover:text-ink sm:self-auto"
+              className="group relative flex shrink-0 items-center gap-3 self-start text-xs before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-['']  font-medium tracking-[0.18em] text-muted transition-colors hover:text-ink sm:self-auto"
             >
               Scroll
               <span aria-hidden="true" className="scroll-cue relative block h-10 w-px overflow-hidden bg-ink/20">
