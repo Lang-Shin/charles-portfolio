@@ -1,13 +1,16 @@
 import { contactLinks, profile } from "../data/portfolioData";
 import { ScrollFade, Stage } from "./ScrollReveal";
 
-export default function Footer({ onReplay }) {
+export default function Footer() {
   const email = contactLinks.find((l) => l.label === "Email")?.href;
   const pill =
     "pill-dark inline-flex h-11 items-center rounded-full px-5 text-sm font-medium text-ink";
 
+  // Contact is a full-viewport screen: the footer is at least as tall as the viewport, so the page can never end
+  // with the previous section showing above it. The heading block is centred in the space between the top
+  // padding (which clears the fixed menu button) and the copyright row at the bottom.
   return (
-    <footer id="contact" className="relative isolate overflow-hidden px-5 py-24 text-ink sm:px-10 md:py-32 lg:px-16">
+    <footer id="contact" className="contact-screen relative isolate flex flex-col overflow-hidden px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-24 text-ink sm:px-10 sm:pb-[max(2rem,env(safe-area-inset-bottom))] sm:pt-28 lg:px-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -16,7 +19,8 @@ export default function Footer({ onReplay }) {
             "radial-gradient(44rem 26rem at 85% 0%, rgba(97, 217, 233, 0.04), transparent 65%), radial-gradient(36rem 24rem at 0% 100%, rgba(97,217,233,0.04), transparent 65%)",
         }}
       />
-      <div className="mx-auto flex max-w-[88rem] flex-col items-start gap-8">
+      <div className="mx-auto flex w-full max-w-[88rem] flex-1 flex-col">
+        <div className="my-auto flex flex-col items-start gap-8 py-10">
         {/* Three groups, revealed one after another as the footer comes into view */}
         <ScrollFade
           as="h2"
@@ -67,12 +71,10 @@ export default function Footer({ onReplay }) {
             </Stage>
           ))}
         </ScrollFade>
+        </div>
 
         <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-ink/20 pt-6 text-sm text-ink/80">
           <span>&copy; {new Date().getFullYear()} {profile.name}</span>
-          <button type="button" onClick={onReplay} className="rounded-full px-3 py-2 transition hover:text-white">
-            Replay Intro
-          </button>
         </div>
       </div>
     </footer>

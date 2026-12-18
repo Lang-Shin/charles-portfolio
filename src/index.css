@@ -22,10 +22,21 @@
 html {
   scroll-behavior: smooth;
   /* Anchor links land with the section heading clear of the navbar and its fade zone. */
-  scroll-padding-top: clamp(6rem, 22vh, 10rem);
+  --anchor-offset: clamp(6rem, 22vh, 10rem);
+  scroll-padding-top: var(--anchor-offset);
   overflow-x: clip;
   background: #050609;
   color-scheme: dark;
+}
+
+/* Contact fills the screen on its own and clears the menu with its own padding, so an anchor jump aligns its
+   top edge with the top of the viewport instead of leaving the previous section showing in the offset. This
+   only cancels the scroll offset above; it does not move or resize anything. The dynamic unit follows the mobile
+   browser toolbars, so the footer still covers the viewport after they hide; vh is the fallback. */
+.contact-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  scroll-margin-top: calc(var(--anchor-offset) * -1);
 }
 
 body {

@@ -139,7 +139,7 @@ export default function HelloSplash({ onLeave, onDone }) {
     cb.current = { onLeave, onDone };
   });
 
-  // All timers live here and are cleared on unmount, so replay and StrictMode never double-fire.
+  // All timers live here and are cleared on unmount, so StrictMode never double-fires.
   const later = useCallback((fn, ms) => {
     timers.current.push(setTimeout(fn, ms));
   }, []);

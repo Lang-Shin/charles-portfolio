@@ -30,7 +30,6 @@ const markPlayed = () => {
 export default function App() {
   const [splash, setSplash] = useState(() => !hasPlayed());
   const [heroReady, setHeroReady] = useState(() => hasPlayed());
-  const [run, setRun] = useState(0);
 
   // Hero starts revealing as soon as the splash begins to dissolve.
   const handleLeave = useCallback(() => {
@@ -39,18 +38,11 @@ export default function App() {
   }, []);
   const handleDone = useCallback(() => setSplash(false), []);
 
-  const replay = useCallback(() => {
-    window.scrollTo({ top: 0 });
-    setHeroReady(false);
-    setRun((r) => r + 1);
-    setSplash(true);
-  }, []);
-
   const intro = splash && !heroReady;
 
   return (
     <>
-      {splash && <HelloSplash key={run} onLeave={handleLeave} onDone={handleDone} />}
+      {splash && <HelloSplash onLeave={handleLeave} onDone={handleDone} />}
       <Backdrop />
       <Cursor />
       <ParticleField />
@@ -65,7 +57,7 @@ export default function App() {
         <Work />
       </main>
       <div inert={intro}>
-        <Footer onReplay={replay} />
+        <Footer />
       </div>
     </>
   );
